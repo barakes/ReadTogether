@@ -3,7 +3,7 @@ import { makeBlendSession } from '../engine/blend'
 import { playPart, playWord, say } from '../engine/voice'
 import { Helper } from '../themes/Helper'
 import type { Mood } from '../themes/Owl'
-import type { Answer } from './Practice'
+import type { Answer } from '../engine/progress'
 
 type Stage = 'tap' | 'joined' | 'solved'
 
@@ -63,7 +63,7 @@ export function Blend({ onDone }: { onDone: (answers: Answer[]) => void }) {
       return
     }
     setStage('solved')
-    const all = [...answers, { syllableId: round.word.id, tries: triesNow }]
+    const all = [...answers, { itemId: round.word.id, skill: `blend:${round.word.parts.length}`, tries: triesNow }]
     setAnswers(all)
     say('yes').then(() =>
       setTimeout(() => {

@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Blend } from './components/Blend'
-import { type Answer, Practice } from './components/Practice'
+import { ParentArea } from './components/ParentArea'
+import { ParentGate } from './components/ParentGate'
+import { Practice } from './components/Practice'
 import { Twins } from './components/Twins'
+import { type Answer, saveSession } from './engine/progress'
+import { TEXT_SIZES, type TextSize, saveTextSize, savedTextSize } from './engine/settings'
 import { prepareSounds, say } from './engine/voice'
 import { Helper, ThemeContext } from './themes/Helper'
 import { THEMES, type ThemeId, type WorldId, saveTheme, savedTheme } from './themes/themes'
@@ -10,6 +14,7 @@ import './App.css'
 type Screen =
   | { name: 'choose' }
   | { name: 'home' }
+  | { name: 'parent' }
   | { name: 'play'; world: WorldId }
   | { name: 'done'; world: WorldId; answers: Answer[] }
 
@@ -22,6 +27,7 @@ const WORLDS: { id: WorldId; title: string; sample: string }[] = [
 export default function App() {
   const [theme, setTheme] = useState<ThemeId | null>(() => savedTheme())
   const [screen, setScreen] = useState<Screen>(() => (savedTheme() ? { name: 'home' } : { name: 'choose' }))
+  const [textSize, setTextSize] = useState<TextSize>(() => savedTextSize())
   const current = THEMES.find((t) => t.id === (theme ?? 'animals'))!
 
   // The world's colours: App.css has a palette for each data-theme.
@@ -29,12 +35,19 @@ export default function App() {
     document.documentElement.dataset.theme = current.id
   }, [current.id])
 
+  // The size of the letters the child reads (set by the parent): App.css scales them by --scale.
+  useEffect(() => {
+    const scale = TEXT_SIZES.find((s) => s.id === textSize)!.scale
+    document.documentElement.style.setProperty('--scale', String(scale))
+  }, [textSize])
+
   // Sounds turn on only after a tap, so they're prepared when a world is chosen.
   const start = (world: WorldId) => {
     prepareSounds()
     setScreen({ name: 'play', world })
   }
   const finish = (world: WorldId) => (answers: Answer[]) => {
+    saveSession({ world, at: new Date().toISOString(), answers })
     setScreen({ name: 'done', world, answers })
     void say('done')
   }
@@ -59,6 +72,18 @@ export default function App() {
           ))}
         </div>
       </main>
+    )
+  } else if (screen.name === 'parent') {
+    page = (
+      <ParentArea
+        textSize={textSize}
+        onTextSize={(size) => {
+          saveTextSize(size)
+          setTextSize(size)
+        }}
+        onChangeFriend={() => setScreen({ name: 'choose' })}
+        onBack={() => setScreen({ name: 'home' })}
+      />
     )
   } else if (screen.name === 'play') {
     if (screen.world === 'listen') page = <Practice onDone={finish('listen')} />
@@ -95,6 +120,7 @@ export default function App() {
           ))}
         </div>
         <button type="button" className="link" onClick={() => setScreen({ name: 'choose' })}>לְהַחְלִיף חָבֵר</button>
+        <ParentGate onOpen={() => setScreen({ name: 'parent' })} />
       </main>
     )
   }

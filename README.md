@@ -28,6 +28,10 @@ npm test
 - **Three friends to choose from** the first time: יַנְשׁוּפִי the owl (animals), כַּדּוּרִי the ball (sport) and
   רוֹבּוֹטִי the robot (space), each with its colours and stickers. The exercises are the same in every world;
   only the wrapping changes. The choice is kept on the device and can be changed from the home screen.
+- **The parent area**, behind a button that opens only when held for two seconds (so a young child won't get in
+  by accident): this week's practices, each skill with how often it was right the first time, what's still hard
+  with a tip for practising it together, the size of the letters, and a reminder that this is practice,
+  not a diagnosis. Kept on the device for now; the server comes in week 3.
 
 The sounds: `npm run audio` makes every missing file in `frontend/public/audio/` with ElevenLabs
 (set `ELEVENLABS_API_KEY` in the terminal first; it's never kept in a file). A file that isn't there yet is said

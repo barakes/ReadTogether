@@ -3,13 +3,8 @@ import { SYLLABLES, type Syllable } from '../content/syllables'
 import { makeSession } from '../engine/listenAndPick'
 import { playSyllable, say } from '../engine/voice'
 import { Helper } from '../themes/Helper'
+import type { Answer } from '../engine/progress'
 import type { Mood } from '../themes/Owl'
-
-/** One answer, kept for now in memory; later it goes to the server, to adapt the next practice. */
-export interface Answer {
-  syllableId: string
-  tries: number
-}
 
 /**
  * "Listen and pick": hear a syllable, tap its card. A wrong card fades and the syllable plays again;
@@ -52,7 +47,7 @@ export function Practice({ onDone }: { onDone: (answers: Answer[]) => void }) {
       return
     }
     setMood('cheering')
-    const all = [...answers, { syllableId: card.id, tries: triesNow }]
+    const all = [...answers, { itemId: card.id, skill: `vowel:${card.vowel}`, tries: triesNow }]
     setAnswers(all)
     // On to the next only after "well done!" is heard to its end.
     say('yes').then(() =>

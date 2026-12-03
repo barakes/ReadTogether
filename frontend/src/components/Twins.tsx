@@ -4,7 +4,7 @@ import { makeTwinSession } from '../engine/twins'
 import { playWord, say } from '../engine/voice'
 import { Helper } from '../themes/Helper'
 import type { Mood } from '../themes/Owl'
-import type { Answer } from './Practice'
+import type { Answer } from '../engine/progress'
 
 /**
  * "Twins": a picture, its word with one letter missing, and two letters that look alike.
@@ -49,7 +49,7 @@ export function Twins({ onDone }: { onDone: (answers: Answer[]) => void }) {
       return
     }
     setMood('cheering')
-    const all = [...answers, { syllableId: round.word.id, tries: triesNow }]
+    const all = [...answers, { itemId: round.word.id, skill: `pair:${round.word.pair}`, tries: triesNow }]
     setAnswers(all)
     // The whole word once more, heard to its end, then on to the next.
     playWord(round.word).then(() =>

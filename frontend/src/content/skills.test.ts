@@ -1,0 +1,18 @@
+import { describe, expect, it } from 'vitest'
+import { BLEND_WORDS } from './blend'
+import { SKILLS } from './skills'
+import { SYLLABLES } from './syllables'
+import { WORDS } from './twins'
+
+describe('skills', () => {
+  it('every skill an exercise reports has a name and a tip for the parent', () => {
+    const reported = [
+      ...SYLLABLES.map((s) => `vowel:${s.vowel}`),
+      ...WORDS.map((w) => `pair:${w.pair}`),
+      ...BLEND_WORDS.map((w) => `blend:${w.parts.length}`),
+    ]
+    const known = new Set(SKILLS.map((s) => s.id))
+    for (const id of reported) expect(known.has(id), id).toBe(true)
+    for (const s of SKILLS) expect(s.tip.length).toBeGreaterThan(20)
+  })
+})
