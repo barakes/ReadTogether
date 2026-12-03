@@ -3,6 +3,7 @@ import { SYLLABLES, type Syllable } from '../content/syllables'
 import { makeSession } from '../engine/listenAndPick'
 import { playSyllable, say } from '../engine/voice'
 import { Helper } from '../themes/Helper'
+import type { Weights } from '../engine/plan'
 import type { Answer } from '../engine/progress'
 import type { Mood } from '../themes/Owl'
 
@@ -10,8 +11,8 @@ import type { Mood } from '../themes/Owl'
  * "Listen and pick": hear a syllable, tap its card. A wrong card fades and the syllable plays again;
  * there's no "wrong!" and nothing is lost. The right card: the owl cheers, and on to the next.
  */
-export function Practice({ onDone }: { onDone: (answers: Answer[]) => void }) {
-  const rounds = useMemo(() => makeSession(SYLLABLES, Math.random), [])
+export function Practice({ onDone, weights }: { onDone: (answers: Answer[]) => void; weights?: Weights }) {
+  const rounds = useMemo(() => makeSession(SYLLABLES, Math.random, weights), [weights])
   const [index, setIndex] = useState(0)
   const [faded, setFaded] = useState<string[]>([])
   const [tries, setTries] = useState(0)

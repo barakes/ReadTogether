@@ -107,6 +107,18 @@ async function play(file: string, fallback: string): Promise<boolean> {
   return ended
 }
 
+/** Stops whatever is playing or about to play (leaving a practice in the middle). */
+export function stopSounds(): void {
+  asked++
+  try {
+    current?.stop()
+  } catch {
+    // It had already ended.
+  }
+  current = null
+  if ('speechSynthesis' in window) speechSynthesis.cancel()
+}
+
 export function playSyllable(syllable: Syllable): Promise<boolean> {
   return limited(play(syllable.id, syllable.say))
 }

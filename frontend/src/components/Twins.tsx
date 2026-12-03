@@ -4,6 +4,7 @@ import { makeTwinSession } from '../engine/twins'
 import { playWord, say } from '../engine/voice'
 import { Helper } from '../themes/Helper'
 import type { Mood } from '../themes/Owl'
+import type { Weights } from '../engine/plan'
 import type { Answer } from '../engine/progress'
 
 /**
@@ -11,8 +12,8 @@ import type { Answer } from '../engine/progress'
  * The word is heard; the child picks the missing letter. A wrong letter fades and the word plays again;
  * the right one fills the gap, and the whole word is heard once more.
  */
-export function Twins({ onDone }: { onDone: (answers: Answer[]) => void }) {
-  const rounds = useMemo(() => makeTwinSession(Math.random), [])
+export function Twins({ onDone, weights }: { onDone: (answers: Answer[]) => void; weights?: Weights }) {
+  const rounds = useMemo(() => makeTwinSession(Math.random, weights), [weights])
   const [index, setIndex] = useState(0)
   const [faded, setFaded] = useState<string[]>([])
   const [tries, setTries] = useState(0)

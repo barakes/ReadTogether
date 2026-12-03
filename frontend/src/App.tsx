@@ -1,21 +1,25 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Blend } from './components/Blend'
 import { ParentArea } from './components/ParentArea'
 import { ParentGate } from './components/ParentGate'
 import { Practice } from './components/Practice'
 import { Twins } from './components/Twins'
+import { type Child, children as listChildren, plan, saveChildId, savedChildId, savedToken, sendPractices } from './engine/api'
+import type { Weights } from './engine/plan'
 import { type Answer, saveSession } from './engine/progress'
 import { TEXT_SIZES, type TextSize, saveTextSize, savedTextSize } from './engine/settings'
-import { prepareSounds, say } from './engine/voice'
+import { prepareSounds, say, stopSounds } from './engine/voice'
 import { Helper, ThemeContext } from './themes/Helper'
 import { THEMES, type ThemeId, type WorldId, saveTheme, savedTheme } from './themes/themes'
 import './App.css'
 
 type Screen =
   | { name: 'choose' }
+  | { name: 'who' }
   | { name: 'home' }
   | { name: 'parent' }
-  | { name: 'play'; world: WorldId }
+  | { name: 'play'; world: WorldId; weights?: Weights }
+  | { name: 'loading'; world: WorldId }
   | { name: 'done'; world: WorldId; answers: Answer[] }
 
 const WORLDS: { id: WorldId; title: string; sample: string }[] = [
@@ -30,6 +34,47 @@ export default function App() {
   const [textSize, setTextSize] = useState<TextSize>(() => savedTextSize())
   const current = THEMES.find((t) => t.id === (theme ?? 'animals'))!
 
+  // Signed in (in the parent area): the account's children, and which of them is playing on this device.
+  const [kids, setKids] = useState<Child[] | null>(null)
+  const [childId, setChildId] = useState<number | null>(() => savedChildId())
+  const child = kids?.find((c) => c.id === childId) ?? null
+
+  const pickChild = useCallback((c: Child) => {
+    saveChildId(c.id)
+    setChildId(c.id)
+    saveTheme(c.theme)
+    setTheme(c.theme)
+  }, [])
+
+  const gotChildren = useCallback((k: Child[] | null) => {
+    setKids(k)
+    if (!k) setChildId(null)
+  }, [])
+
+  // On opening: with an account and more than one child, ask who's playing; with one child, it's them.
+  useEffect(() => {
+    const token = savedToken()
+    if (!token) return
+    void sendPractices(token) // any practice left unsent last time
+    listChildren(token)
+      .then((k) => {
+        setKids(k)
+        const saved = k.find((c) => c.id === savedChildId())
+        if (k.length === 1) pickChild(k[0])
+        else if (k.length > 1) {
+          if (saved) pickChild(saved)
+          setScreen((s) => (s.name === 'home' ? { name: 'who' } : s))
+        }
+      })
+      .catch(() => {
+        // No server or no longer signed in: practise on this device as before.
+      })
+  }, [pickChild])
+
+  // Each practice gets a number. Leaving it in the middle changes the number, so a practice that
+  // finishes after it was left (a sound that was still ending) isn't saved and doesn't open "done".
+  const run = useRef(0)
+
   // The world's colours: App.css has a palette for each data-theme.
   useEffect(() => {
     document.documentElement.dataset.theme = current.id
@@ -42,12 +87,39 @@ export default function App() {
   }, [textSize])
 
   // Sounds turn on only after a tap, so they're prepared when a world is chosen.
+  // A signed-in child's practice leans on what's hard for them: the server's plan for that world.
+  // If it doesn't come quickly (no internet, the server waking up), the practice starts without it.
   const start = (world: WorldId) => {
     prepareSounds()
-    setScreen({ name: 'play', world })
+    const mine = ++run.current
+    const token = savedToken()
+    if (!token || !child || world === 'blend') {
+      setScreen({ name: 'play', world })
+      return
+    }
+    setScreen({ name: 'loading', world })
+    plan(token, child.id, world)
+      .catch((): Weights | undefined => undefined)
+      .then((weights) => {
+        if (mine === run.current) setScreen({ name: 'play', world, weights })
+      })
   }
-  const finish = (world: WorldId) => (answers: Answer[]) => {
+  const leave = () => {
+    run.current++
+    stopSounds()
+    setScreen({ name: 'home' })
+  }
+  const finish = (world: WorldId) => {
+    const mine = run.current
+    return (answers: Answer[]) => {
+      if (mine !== run.current) return
+      finishPractice(world, answers)
+    }
+  }
+  const finishPractice = (world: WorldId, answers: Answer[]) => {
     saveSession({ world, at: new Date().toISOString(), answers })
+    const token = savedToken()
+    if (token && child) void sendPractices(token, { childId: child.id, world, answers })
     setScreen({ name: 'done', world, answers })
     void say('done')
   }
@@ -58,7 +130,29 @@ export default function App() {
   }
 
   let page
-  if (screen.name === 'choose') {
+  if (screen.name === 'who' && kids && kids.length > 0) {
+    page = (
+      <main className="center">
+        <h1>מִי מְשַׂחֵק?</h1>
+        <div className="worlds">
+          {kids.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className="world friend"
+              onClick={() => {
+                pickChild(c)
+                setScreen({ name: 'home' })
+              }}
+            >
+              <Helper theme={c.theme} size={110} />
+              <span className="world-title">{c.nickname}</span>
+            </button>
+          ))}
+        </div>
+      </main>
+    )
+  } else if (screen.name === 'choose') {
     page = (
       <main className="center">
         <h1>מִי יְשַׂחֵק אִתְּכֶם?</h1>
@@ -76,6 +170,9 @@ export default function App() {
   } else if (screen.name === 'parent') {
     page = (
       <ParentArea
+        theme={current.id}
+        onPickChild={pickChild}
+        onChildren={gotChildren}
         textSize={textSize}
         onTextSize={(size) => {
           saveTextSize(size)
@@ -85,10 +182,30 @@ export default function App() {
         onBack={() => setScreen({ name: 'home' })}
       />
     )
+  } else if (screen.name === 'loading') {
+    page = (
+      <main className="center">
+        <Helper mood="listening" size={150} />
+        <p className="subtitle">רֶגַע...</p>
+      </main>
+    )
   } else if (screen.name === 'play') {
-    if (screen.world === 'listen') page = <Practice onDone={finish('listen')} />
-    else if (screen.world === 'twins') page = <Twins onDone={finish('twins')} />
-    else page = <Blend onDone={finish('blend')} />
+    const world =
+      screen.world === 'listen' ? (
+        <Practice key={run.current} onDone={finish('listen')} weights={screen.weights} />
+      ) : screen.world === 'twins' ? (
+        <Twins key={run.current} onDone={finish('twins')} weights={screen.weights} />
+      ) : (
+        <Blend key={run.current} onDone={finish('blend')} />
+      )
+    page = (
+      <>
+        <button type="button" className="back" onClick={leave} aria-label="יציאה מהתרגול, לכל העולמות">
+          <span aria-hidden="true">🏠</span> הַבַּיְתָה
+        </button>
+        {world}
+      </>
+    )
   } else if (screen.name === 'done') {
     const firstTry = screen.answers.filter((a) => a.tries === 1).length
     page = (
@@ -110,6 +227,7 @@ export default function App() {
       <main className="center">
         <Helper size={150} />
         <h1>קוֹרְאִים בְּיַחַד</h1>
+        {child && <p className="hello">שָׁלוֹם, {child.nickname}!</p>}
         <p className="subtitle">בְּאֵיזֶה עוֹלָם מְשַׂחֲקִים?</p>
         <div className="worlds">
           {WORLDS.map((w) => (
@@ -119,7 +237,11 @@ export default function App() {
             </button>
           ))}
         </div>
-        <button type="button" className="link" onClick={() => setScreen({ name: 'choose' })}>לְהַחְלִיף חָבֵר</button>
+        {kids && kids.length > 1 ? (
+          <button type="button" className="link" onClick={() => setScreen({ name: 'who' })}>מִי מְשַׂחֵק?</button>
+        ) : kids && kids.length === 1 ? null : (
+          <button type="button" className="link" onClick={() => setScreen({ name: 'choose' })}>לְהַחְלִיף חָבֵר</button>
+        )}
         <ParentGate onOpen={() => setScreen({ name: 'parent' })} />
       </main>
     )

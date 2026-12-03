@@ -1,13 +1,18 @@
 import { useMemo } from 'react'
+import { Account } from './Account'
 import { skill } from '../content/skills'
 import { loadSessions, practicesBy, skillStats, stillHard } from '../engine/progress'
 import { TEXT_SIZES, type TextSize } from '../engine/settings'
-import type { WorldId } from '../themes/themes'
+import type { Child } from '../engine/api'
+import type { ThemeId, WorldId } from '../themes/themes'
 
 const WORLD_NAMES: Record<WorldId, string> = { listen: 'שומעים ובוחרים', twins: 'תאומים', blend: 'מחברים' }
 const DAY = 24 * 60 * 60 * 1000
 
 interface Props {
+  theme: ThemeId
+  onPickChild: (child: Child) => void
+  onChildren: (kids: Child[] | null) => void
   textSize: TextSize
   onTextSize: (size: TextSize) => void
   onChangeFriend: () => void
@@ -18,7 +23,7 @@ interface Props {
  * For the parent: what was practised this week, what is still hard and a tip for it, and settings.
  * Plain words, no scores to compare, and a reminder that this isn't a diagnosis.
  */
-export function ParentArea({ textSize, onTextSize, onChangeFriend, onBack }: Props) {
+export function ParentArea({ theme, onPickChild, onChildren, textSize, onTextSize, onChangeFriend, onBack }: Props) {
   const sessions = useMemo(() => loadSessions(), [])
   const weekAgo = new Date(Date.now() - 7 * DAY)
   const stats = skillStats(sessions, weekAgo)
@@ -73,6 +78,8 @@ export function ParentArea({ textSize, onTextSize, onChangeFriend, onBack }: Pro
         </section>
       )}
 
+      <Account theme={theme} onPickChild={onPickChild} onChildren={onChildren} />
+
       <section className="panel">
         <h2>הגדרות</h2>
         <div className="setting">
@@ -105,7 +112,7 @@ export function ParentArea({ textSize, onTextSize, onChangeFriend, onBack }: Pro
           <strong>זה תרגול, לא אבחון.</strong> אם הקושי נמשך, כדאי להתייעץ עם המורה, עם יועצת בית הספר או עם קלינאית
           תקשורת.
         </p>
-        <p>כל מה שמוצג כאן שמור רק במכשיר הזה. לא נאסף שם, לא קול ולא שום פרט על הילד.</p>
+        <p>בלי חשבון, כל מה שמוצג כאן שמור רק במכשיר הזה. עם חשבון נשמרים גם בשרת רק המייל שלכם, כינוי לילד והתשובות בתרגול. לא נאסף שם מלא, לא קול ולא שום פרט מזהה על הילד.</p>
       </section>
     </main>
   )
