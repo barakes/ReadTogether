@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { type Session, loadSessions, practicesBy, saveSession, skillStats, stillHard } from './progress'
+import { type Session, albumSlots, loadSessions, stickersOf, practicesBy, saveSession, skillStats, stillHard } from './progress'
 
 const session = (world: Session['world'], at: string, answers: [string, number][]): Session => ({
   world,
@@ -59,5 +59,21 @@ describe('kept on the device', () => {
     } as unknown as Storage
     expect(() => saveSession(session('blend', '2026-12-03T10:00:00Z', []))).not.toThrow()
     expect(loadSessions()).toEqual([])
+  })
+})
+
+describe('the sticker album', () => {
+  const s = (sticker: string, child?: number): Session => ({ world: 'twins', at: '2026-12-03T10:00:00Z', answers: [], sticker, child })
+
+  it("shows each child's own stickers, in the order they were earned", () => {
+    const sessions = [s('🦊'), s('🐢', 1), s('🦔'), s('🚀', 2), { world: 'listen', at: '2026-12-01T10:00:00Z', answers: [] } as Session]
+    expect(stickersOf(sessions, null)).toEqual(['🦊', '🦔'])
+    expect(stickersOf(sessions, 1)).toEqual(['🐢'])
+  })
+
+  it('always leaves empty places to fill', () => {
+    expect(albumSlots(0)).toBe(12)
+    expect(albumSlots(11)).toBe(12)
+    expect(albumSlots(12)).toBe(24)
   })
 })

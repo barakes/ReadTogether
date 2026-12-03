@@ -15,13 +15,18 @@ export interface BlendWord {
   text: string
   picture: string
   parts: BlendPart[]
+  /**
+   * What the voice is given instead of the text, when it says the text wrong.
+   * The voice reads kubutz (דֻּ) unclearly, so דֻּבִּי is given with a shuruk (דּוּבִּי), which sounds the same.
+   */
+  say?: string
 }
 
 const p = (text: string, say = text): BlendPart => ({ text, say })
 
 export const BLEND_WORDS: BlendWord[] = [
   { id: 'banana', text: 'בָּנָנָה', picture: '🍌', parts: [p('בָּ', 'בָּה'), p('נָ', 'נָה'), p('נָה')] },
-  { id: 'dubi', text: 'דֻּבִּי', picture: '🧸', parts: [p('דֻּ', 'דּוּ'), p('בִּי')] },
+  { id: 'dubi', text: 'דֻּבִּי', picture: '🧸', parts: [p('דֻּ', 'דּוּ'), p('בִּי')], say: 'דּוּבִּי' },
   { id: 'mita', text: 'מִטָּה', picture: '🛏️', parts: [p('מִ', 'מִי'), p('טָּה')] },
   { id: 'kova', text: 'כּוֹבַע', picture: '🎩', parts: [p('כּוֹ'), p('בַע')] },
   { id: 'aba', text: 'אַבָּא', picture: '👨', parts: [p('אַ', 'אָה'), p('בָּא')] },

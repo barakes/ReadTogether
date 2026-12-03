@@ -7,7 +7,7 @@ import { ReadAloud } from './components/ReadAloud'
 import { Twins } from './components/Twins'
 import { type Child, children as listChildren, plan, saveChildId, savedChildId, savedToken, sendPractices } from './engine/api'
 import type { Weights } from './engine/plan'
-import { type Answer, saveSession } from './engine/progress'
+import { type Answer, albumSlots, loadSessions, saveSession, stickersOf } from './engine/progress'
 import { TEXT_SIZES, type TextSize, saveTextSize, savedTextSize } from './engine/settings'
 import { prepareSounds, say, stopSounds } from './engine/voice'
 import { Helper, ThemeContext } from './themes/Helper'
@@ -22,6 +22,7 @@ type Screen =
   | { name: 'play'; world: WorldId; weights?: Weights }
   | { name: 'loading'; world: WorldId }
   | { name: 'done'; world: WorldId; answers: Answer[] }
+  | { name: 'album' }
 
 const WORLDS: { id: WorldId; title: string; sample: string }[] = [
   { id: 'listen', title: 'שׁוֹמְעִים וּבוֹחֲרִים', sample: 'בָּ בִּ' },
@@ -119,7 +120,7 @@ export default function App() {
     }
   }
   const finishPractice = (world: WorldId, answers: Answer[]) => {
-    saveSession({ world, at: new Date().toISOString(), answers })
+    saveSession({ world, at: new Date().toISOString(), answers, sticker: current.stickers[world], child: child?.id })
     const token = savedToken()
     if (token && child) void sendPractices(token, { childId: child.id, world, answers })
     setScreen({ name: 'done', world, answers })
@@ -131,8 +132,26 @@ export default function App() {
     setScreen({ name: 'home' })
   }
 
+  const stickers = stickersOf(loadSessions(), child?.id ?? null)
+
   let page
-  if (screen.name === 'who' && kids && kids.length > 0) {
+  if (screen.name === 'album') {
+    const slots = albumSlots(stickers.length)
+    page = (
+      <main className="center">
+        <h1>הַמַּדְבֵּקוֹת שֶׁלִּי</h1>
+        <p className="subtitle">{stickers.length === 0 ? 'עוֹד אֵין. כָּל תִּרְגּוּל שֶׁמְּסַיְּמִים — מַדְבֵּקָה!' : `${stickers.length} מַדְבֵּקוֹת`}</p>
+        <ol className="album" aria-label="אלבום המדבקות">
+          {Array.from({ length: slots }, (_, i) => (
+            <li key={i} className={i < stickers.length ? (i === stickers.length - 1 ? 'slot full newest' : 'slot full') : 'slot'}>
+              {stickers[i] ?? ''}
+            </li>
+          ))}
+        </ol>
+        <button type="button" className="big secondary" onClick={() => setScreen({ name: 'home' })}>לְכָל הָעוֹלָמוֹת</button>
+      </main>
+    )
+  } else if (screen.name === 'who' && kids && kids.length > 0) {
     page = (
       <main className="center">
         <h1>מִי מְשַׂחֵק?</h1>
@@ -224,6 +243,7 @@ export default function App() {
           <button type="button" className="big" onClick={() => start(screen.world)}>עוֹד פַּעַם</button>
           <button type="button" className="big secondary" onClick={() => setScreen({ name: 'home' })}>לְכָל הָעוֹלָמוֹת</button>
         </div>
+        <button type="button" className="link" onClick={() => setScreen({ name: 'album' })}>לָאַלְבּוֹם ({stickers.length})</button>
       </main>
     )
   } else {
@@ -241,6 +261,10 @@ export default function App() {
             </button>
           ))}
         </div>
+        <button type="button" className="album-button" onClick={() => setScreen({ name: 'album' })}>
+          <span className="album-stack" aria-hidden="true">{stickers.slice(-3).join('') || '📒'}</span>
+          הַמַּדְבֵּקוֹת שֶׁלִּי ({stickers.length})
+        </button>
         {kids && kids.length > 1 ? (
           <button type="button" className="link" onClick={() => setScreen({ name: 'who' })}>מִי מְשַׂחֵק?</button>
         ) : kids && kids.length === 1 ? null : (

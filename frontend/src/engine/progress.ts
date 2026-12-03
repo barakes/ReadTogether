@@ -17,6 +17,10 @@ export interface Session {
   /** When it ended (ISO time). */
   at: string
   answers: Answer[]
+  /** The sticker it earned, as it looked then (each friend has its own). */
+  sticker?: string
+  /** Which of the account's children practised (none without an account). */
+  child?: number
 }
 
 const KEY = 'readtogether.sessions'
@@ -79,4 +83,17 @@ export function practicesBy(sessions: Session[], from: Date): Record<WorldId, nu
   const count: Record<WorldId, number> = { listen: 0, twins: 0, blend: 0, read: 0 }
   for (const s of sessions) if (new Date(s.at) >= from) count[s.world]++
   return count
+}
+
+/** A page of the sticker album. */
+export const ALBUM_PAGE = 12
+
+/** The stickers a child earned on this device, oldest first. Without an account: the practices kept without a child. */
+export function stickersOf(sessions: Session[], child: number | null): string[] {
+  return sessions.filter((s) => s.sticker && (s.child ?? null) === child).map((s) => s.sticker!)
+}
+
+/** Room for every sticker, and a few empty places for the next ones: always some of the page left to fill. */
+export function albumSlots(count: number): number {
+  return (Math.floor(count / ALBUM_PAGE) + 1) * ALBUM_PAGE
 }
