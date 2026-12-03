@@ -36,6 +36,13 @@ public class PracticeService {
     public record Summary(Map<String, Long> practices, List<SkillStats> skills, List<String> stillHard) {
     }
 
+    /** What the next practice in a world should lean on: each skill practised there, with its mastery and weight. */
+    public record Plan(String world, List<Mastery.SkillPlan> skills) {
+    }
+
+    /** How far back answers count for the plan. */
+    static final Duration PLAN_WINDOW = Duration.ofDays(60);
+
     private final PracticeRepository practices;
     private final AnswerRepository answers;
     private final Clock clock;
@@ -81,6 +88,18 @@ public class PracticeService {
                 .map(c -> new SkillStats(c.getSkill(), c.getAsked(), c.getFirstTry()))
                 .toList();
         return new Summary(byWorld, skills, stillHard(skills));
+    }
+
+    @Transactional(readOnly = true)
+    public Plan plan(Long childId, String world) {
+        if (world == null || !WORLDS.contains(world)) {
+            throw new Errors.BadRequest("The world is listen, twins or blend");
+        }
+        var now = clock.instant();
+        var answered = answers.answersIn(childId, world, now.minus(PLAN_WINDOW)).stream()
+                .map(a -> new Mastery.Answered(a.getSkill(), a.getTries(), a.getDoneAt()))
+                .toList();
+        return new Plan(world, Mastery.plan(answered, now));
     }
 
     static List<String> stillHard(List<SkillStats> skills) {

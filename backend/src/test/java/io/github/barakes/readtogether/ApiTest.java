@@ -255,6 +255,28 @@ class ApiTest {
     }
 
     @Test
+    void thePlanLeansOnWhatIsHard() throws Exception {
+        String token = signUp("dana@example.com");
+        String child = addChild(token, "נועה");
+        practise(token, child, "twins", """
+                [{"itemId":"dag","skill":"pair:dalet-resh","tries":3},
+                 {"itemId":"regel","skill":"pair:dalet-resh","tries":2},
+                 {"itemId":"har","skill":"pair:he-het","tries":1},
+                 {"itemId":"hatul","skill":"pair:he-het","tries":1}]""");
+        // Another world's answers don't count in this world's plan.
+        practise(token, child, "listen", "[{\"itemId\":\"ma\",\"skill\":\"vowel:kamatz\",\"tries\":3}]");
+
+        mvc.perform(as(token, get("/api/children/" + child + "/plan").param("world", "twins")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.world").value("twins"))
+                .andExpect(jsonPath("$.skills.length()").value(2))
+                .andExpect(jsonPath("$.skills[0].skill").value("pair:dalet-resh"))
+                .andExpect(jsonPath("$.skills[0].practiced").value(2))
+                .andExpect(jsonPath("$.skills[1].skill").value("pair:he-het"));
+        mvc.perform(as(token, get("/api/children/" + child + "/plan").param("world", "sea"))).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void practicesThatAreRefused() throws Exception {
         String token = signUp("dana@example.com");
         String child = addChild(token, "נועה");

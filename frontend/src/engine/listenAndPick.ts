@@ -1,4 +1,5 @@
-import type { Syllable } from '../content/syllables'
+import type { Syllable, Vowel } from '../content/syllables'
+import { share, type Weights } from './plan'
 
 // "Listen and pick": the child hears a syllable and picks it from three cards.
 
@@ -32,9 +33,28 @@ export function makeRound(target: Syllable, all: Syllable[], random: Random): Ro
   return { target, options: shuffle(options, random) }
 }
 
-/** A practice: every syllable once, in a random order (so none is left out, none repeats). */
-export function makeSession(all: Syllable[], random: Random): Round[] {
-  return shuffle(all, random).map((target) => makeRound(target, all, random))
+/** How few rounds each vowel gets, however well it's known. */
+export const MIN_PER_VOWEL = 3
+
+/**
+ * A practice of as many rounds as there are syllables. Without a plan: every syllable once, in a random order.
+ * With a plan: the rounds are split between the vowels by their weights (at least 3 each); within a vowel,
+ * every syllable comes before any comes again.
+ */
+export function makeSession(all: Syllable[], random: Random, weights?: Weights): Round[] {
+  if (!weights) return shuffle(all, random).map((target) => makeRound(target, all, random))
+  const vowels = [...new Set(all.map((s) => s.vowel))] as Vowel[]
+  const counts = share(all.length, vowels.map((v) => `vowel:${v}`), weights, MIN_PER_VOWEL)
+  const targets: Syllable[] = []
+  for (const v of vowels) {
+    const own = all.filter((s) => s.vowel === v)
+    let bag: Syllable[] = []
+    for (let k = 0; k < counts[`vowel:${v}`]; k++) {
+      if (!bag.length) bag = shuffle(own, random)
+      targets.push(bag.pop()!)
+    }
+  }
+  return shuffle(targets, random).map((target) => makeRound(target, all, random))
 }
 
 /** A random function that always gives the same numbers for the same seed (for tests). */

@@ -23,6 +23,7 @@ import io.github.barakes.readtogether.limits.TooManyAttemptsException;
 /**
  * POST /api/children/{id}/practices  {world, answers: [{itemId, skill, tries}]} -> 204
  * GET  /api/children/{id}/summary?days=7 -> {practices: {listen, twins, blend}, skills: [...], stillHard: [...]}
+ * GET  /api/children/{id}/plan?world=twins -> {world, skills: [{skill, mastery, practiced, weight}]}
  * Both only for the signed-in parent's own child (404 otherwise).
  */
 @RestController
@@ -57,6 +58,13 @@ public class PracticeController {
         }
         practiceLimiter.record(address);
         practices.save(child.getId(), body.world(), body.answers());
+    }
+
+    @GetMapping("/api/children/{id}/plan")
+    public PracticeService.Plan plan(@RequestHeader(value = "Authorization", required = false) String authorization,
+                                     @PathVariable Long id, @RequestParam String world) {
+        var child = children.get(current.of(authorization).getId(), id);
+        return practices.plan(child.getId(), world);
     }
 
     @GetMapping("/api/children/{id}/summary")
