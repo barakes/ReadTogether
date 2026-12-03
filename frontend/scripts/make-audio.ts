@@ -1,0 +1,66 @@
+// Makes the app's audio files with ElevenLabs, once: every syllable and every line the helper says.
+// Files that are already there are skipped, so running it again only makes what's new.
+//
+//   $env:ELEVENLABS_API_KEY = "..."   (PowerShell; only for this window, never in a file)
+//   npm run audio                      make what's missing
+//   npm run audio -- --dry             only list what would be made
+//   npm run audio -- --force ma mi     make these again (after changing a text or the voice)
+
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { LINES } from '../src/content/lines.ts'
+import { SYLLABLES } from '../src/content/syllables.ts'
+
+const VOICE_ID = process.env.VOICE_ID ?? 'cgSgspJ2msm6clMCkdW9' // Jessica, one of ElevenLabs' own voices (free plans can use those through the API)
+const MODEL = process.env.MODEL ?? 'eleven_v3'
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'audio')
+
+const args = process.argv.slice(2)
+const dry = args.includes('--dry')
+const force = args.includes('--force')
+const only = args.filter((a) => !a.startsWith('--'))
+
+// What to say, and the file it goes to. A syllable is said with its vowel letter (מָה, not מָ):
+// voices say an open syllable more exactly that way.
+const items = [
+  ...SYLLABLES.map((s) => ({ file: s.id, text: s.say })),
+  ...Object.values(LINES).map((l) => ({ file: l.file, text: l.text })),
+].filter((i) => only.length === 0 || only.includes(i.file))
+
+const todo = items.filter((i) => force || !existsSync(join(OUT, `${i.file}.mp3`)))
+const characters = todo.reduce((sum, i) => sum + i.text.length, 0)
+console.log(`${todo.length} files to make (${characters} characters), ${items.length - todo.length} already there.`)
+
+if (dry) {
+  for (const i of todo) console.log(`  ${i.file}.mp3  ←  ${i.text}`)
+  process.exit(0)
+}
+
+const key = process.env.ELEVENLABS_API_KEY
+if (!key) {
+  console.error('ELEVENLABS_API_KEY is not set. In PowerShell: $env:ELEVENLABS_API_KEY = "..." (only for this window).')
+  process.exit(1)
+}
+
+mkdirSync(OUT, { recursive: true })
+for (const item of todo) {
+  const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}?output_format=mp3_44100_128`, {
+    method: 'POST',
+    headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+    body: JSON.stringify({
+      text: item.text,
+      model_id: MODEL,
+      // Steady and clear rather than dramatic: it's for a child learning sounds.
+      voice_settings: { stability: 0.7, similarity_boost: 0.8 },
+    }),
+  })
+  if (!response.ok) {
+    // The error never includes the key; ElevenLabs says what went wrong (a wrong key, no credits, an unknown model...).
+    console.error(`Stopped at ${item.file}: ${response.status} ${await response.text()}`)
+    process.exit(1)
+  }
+  writeFileSync(join(OUT, `${item.file}.mp3`), Buffer.from(await response.arrayBuffer()))
+  console.log(`  ✓ ${item.file}.mp3  ${item.text}`)
+}
+console.log('Done.')
