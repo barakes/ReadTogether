@@ -1,0 +1,113 @@
+import { useEffect, useMemo, useState } from 'react'
+import { makeBlendSession } from '../engine/blend'
+import { playPart, playWord, say } from '../engine/voice'
+import { Owl, type Mood } from '../themes/Owl'
+import type { Answer } from './Practice'
+
+type Stage = 'tap' | 'joined' | 'solved'
+
+/**
+ * "Blend": tap the syllable cards in order (right to left) and hear each one; then they slide together
+ * into the word and the whole word is heard; then pick its picture. A card tapped out of turn isn't a mistake:
+ * the card whose turn it is pulses and says itself.
+ */
+export function Blend({ onDone }: { onDone: (answers: Answer[]) => void }) {
+  const rounds = useMemo(() => makeBlendSession(Math.random), [])
+  const [index, setIndex] = useState(0)
+  const [next, setNext] = useState(0) // the card whose turn it is
+  const [nudge, setNudge] = useState(false)
+  const [stage, setStage] = useState<Stage>('tap')
+  const [faded, setFaded] = useState<string[]>([])
+  const [tries, setTries] = useState(0)
+  const [answers, setAnswers] = useState<Answer[]>([])
+  const round = rounds[index]
+  const mood: Mood = stage === 'solved' ? 'cheering' : 'listening'
+
+  useEffect(() => {
+    setNext(0)
+    setStage('tap')
+    setFaded([])
+    setTries(0)
+    if (index === 0) say('inOrder')
+  }, [index])
+
+  function tapPart(i: number) {
+    if (stage !== 'tap') return
+    if (i !== next) {
+      setNudge(true)
+      setTimeout(() => setNudge(false), 700)
+      playPart(round.word, next)
+      return
+    }
+    playPart(round.word, i)
+    if (i + 1 < round.word.parts.length) {
+      setNext(i + 1)
+      return
+    }
+    setNext(i + 1)
+    // The last card: a moment to hear it, then the cards join and the word is said whole.
+    setTimeout(() => {
+      setStage('joined')
+      playWord(round.word)
+      setTimeout(() => say('whichPicture'), 1400)
+    }, 900)
+  }
+
+  function pickPicture(id: string) {
+    if (stage !== 'joined') return
+    const triesNow = tries + 1
+    setTries(triesNow)
+    if (id !== round.word.id) {
+      setFaded((f) => [...f, id])
+      say('again')
+      setTimeout(() => playWord(round.word), 1300)
+      return
+    }
+    setStage('solved')
+    say('yes')
+    const all = [...answers, { syllableId: round.word.id, tries: triesNow }]
+    setAnswers(all)
+    setTimeout(() => {
+      if (index + 1 < rounds.length) setIndex(index + 1)
+      else onDone(all)
+    }, 1800)
+  }
+
+  return (
+    <main className="practice">
+      <div className="progress" aria-label={`שאלה ${index + 1} מתוך ${rounds.length}`}>
+        {rounds.map((r, i) => <span key={r.word.id} className={i < index ? 'dot done' : i === index ? 'dot now' : 'dot'} />)}
+      </div>
+      <Owl mood={mood} size={110} />
+      <div className={stage === 'tap' ? 'parts' : 'parts joined'} aria-label={stage === 'tap' ? 'חלקי המילה' : round.word.text}>
+        {round.word.parts.map((part, i) => (
+          <button
+            key={i}
+            type="button"
+            className={['part', i < next ? 'heard' : '', i === next && nudge ? 'nudge' : ''].join(' ')}
+            onClick={() => (stage === 'tap' ? tapPart(i) : playWord(round.word))}
+            aria-label={part.text}
+          >
+            {part.text}
+          </button>
+        ))}
+      </div>
+      {stage !== 'tap' && (
+        <div className="cards">
+          {round.pictures.map((w) => (
+            <button
+              key={w.id}
+              type="button"
+              className={['card', 'picture-card', faded.includes(w.id) ? 'faded' : '', stage === 'solved' && w.id === round.word.id ? 'right' : ''].join(' ')}
+              disabled={faded.includes(w.id)}
+              onClick={() => pickPicture(w.id)}
+              aria-label={`תמונה ${round.pictures.indexOf(w) + 1}`}
+            >
+              {w.picture}
+            </button>
+          ))}
+        </div>
+      )}
+    </main>
+  )
+}

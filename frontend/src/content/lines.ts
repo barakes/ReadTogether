@@ -4,7 +4,9 @@
 export const LINES = {
   pick: { file: 'line-pick', text: 'לִחְצוּ עַל מָה שֶׁשְּׁמַעְתֶּם' },
   again: { file: 'line-again', text: 'בּוֹאוּ נִשְׁמַע שׁוּב' },
-  yes: { file: 'line-yes', text: 'נָכוֹן! כׇּל הַכָּבוֹד' },
+  yes: { file: 'line-yes', text: 'נָכוֹן! כֹּל הַכָּבוֹד' },
   done: { file: 'line-done', text: 'סִיַּמְתֶּם! קִבַּלְתֶּם מַדְבֵּקָה' },
   missing: { file: 'line-missing', text: 'אֵיזוֹ אוֹת חֲסֵרָה?' },
+  inOrder: { file: 'line-in-order', text: 'לִחְצוּ עַל הַחֲלָקִים, אֶחָד אַחֲרֵי הַשֵּׁנִי' },
+  whichPicture: { file: 'line-which-picture', text: 'מָה שָׁמַעְנוּ? בַּחֲרוּ תְּמוּנָה' },
 } as const

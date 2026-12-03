@@ -22,6 +22,9 @@ npm test
   Ten syllables: מ, ל, בּ, שׁ, ר with kamatz and hiriq.
 - **Twins:** a picture and its word with one letter missing; pick it out of two letters that look alike
   (ד/ר, ה/ח, ו/ן, ב/כ). Eight words a practice: from each pair, one word with each of its letters.
+- **Blend:** a word in syllable cards (בָּ · נָ · נָה); tap them in order and hear each one, then they slide
+  together into the word and it's heard whole; then pick its picture out of three. A card tapped out of turn
+  isn't a mistake: the card whose turn it is pulses and says itself. Twelve words without shva.
 - Choosing a world, and the owl, the helper of the animals world.
 
 The sounds: `npm run audio` makes every missing file in `frontend/public/audio/` with ElevenLabs

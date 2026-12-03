@@ -1,17 +1,21 @@
 import { useState } from 'react'
 import { type Answer, Practice } from './components/Practice'
+import { Blend } from './components/Blend'
 import { Twins } from './components/Twins'
 import { prepareSounds, say } from './engine/voice'
 import { Owl } from './themes/Owl'
 import './App.css'
 
-type World = 'listen' | 'twins'
+type World = 'listen' | 'twins' | 'blend'
 type Screen = { name: 'home' } | { name: 'play'; world: World } | { name: 'done'; world: World; answers: Answer[] }
 
 const WORLDS: { id: World; title: string; sample: string }[] = [
   { id: 'listen', title: 'שׁוֹמְעִים וּבוֹחֲרִים', sample: 'בָּ בִּ' },
   { id: 'twins', title: 'תְּאוֹמִים', sample: 'ד ר' },
+  { id: 'blend', title: 'מְחַבְּרִים', sample: 'בָּ+נָה' },
 ]
+
+const STICKERS: Record<World, string> = { listen: '🦔', twins: '🦊', blend: '🐢' }
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
@@ -27,7 +31,9 @@ export default function App() {
   }
 
   if (screen.name === 'play') {
-    return screen.world === 'listen' ? <Practice onDone={finish('listen')} /> : <Twins onDone={finish('twins')} />
+    if (screen.world === 'listen') return <Practice onDone={finish('listen')} />
+    if (screen.world === 'twins') return <Twins onDone={finish('twins')} />
+    return <Blend onDone={finish('blend')} />
   }
 
   if (screen.name === 'done') {
@@ -36,7 +42,7 @@ export default function App() {
       <main className="center">
         <Owl mood="cheering" size={170} />
         <h1>סִיַּמְתֶּם!</h1>
-        <div className="sticker" aria-label="מדבקה חדשה">{screen.world === 'listen' ? '🦔' : '🦊'}</div>
+        <div className="sticker" aria-label="מדבקה חדשה">{STICKERS[screen.world]}</div>
         <p className="for-parent">
           להורה: {firstTry} מתוך {screen.answers.length} נענו נכון בניסיון הראשון.
         </p>

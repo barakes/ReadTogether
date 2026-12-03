@@ -1,6 +1,7 @@
 import { LINES } from '../content/lines'
 import { SYLLABLES, type Syllable } from '../content/syllables'
-import { WORDS, type Word } from '../content/twins'
+import { BLEND_WORDS, type BlendWord, partFile } from '../content/blend'
+import { WORDS } from '../content/twins'
 
 // Playing sounds, through the browser's audio engine (Web Audio).
 //
@@ -44,6 +45,10 @@ export function prepareSounds(): void {
   for (const s of SYLLABLES) void load(s.id)
   for (const line of Object.values(LINES)) void load(line.file)
   for (const w of WORDS) void load(`w-${w.id}`)
+  for (const w of BLEND_WORDS) {
+    void load(`w-${w.id}`)
+    w.parts.forEach((_, i) => void load(partFile(w, i)))
+  }
 }
 
 /** The browser reads Hebrew text aloud, if it has a Hebrew voice. */
@@ -89,8 +94,14 @@ export function playSyllable(syllable: Syllable): void {
   void play(syllable.id, syllable.say)
 }
 
-export function playWord(word: Word): void {
+/** A word of any world: its file is public/audio/w-<id>.mp3 */
+export function playWord(word: { id: string; text: string }): void {
   void play(`w-${word.id}`, word.text)
+}
+
+/** One syllable card of a word in "Blend". */
+export function playPart(word: BlendWord, index: number): void {
+  void play(partFile(word, index), word.parts[index].say)
 }
 
 export function say(line: keyof typeof LINES): void {
