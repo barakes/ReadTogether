@@ -1125,3 +1125,8 @@ button {
 .gate-text {
   position: relative;
 }
+
+.panel .hint {
+  font-size: 15px;
+  color: var(--muted);
+}

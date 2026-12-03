@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { type Session, albumSlots, loadSessions, stickersOf, practicesBy, saveSession, skillStats, stillHard } from './progress'
+import { type Session, albumSlots, loadSessions, sessionsOf, stickersOf, practicesBy, saveSession, skillStats, stillHard } from './progress'
 
 const session = (world: Session['world'], at: string, answers: [string, number][]): Session => ({
   world,
@@ -75,5 +75,14 @@ describe('the sticker album', () => {
     expect(albumSlots(0)).toBe(12)
     expect(albumSlots(11)).toBe(12)
     expect(albumSlots(12)).toBe(24)
+  })
+})
+
+describe("one child's practices", () => {
+  it('keeps each child apart, and the ones without an account apart from both', () => {
+    const s = (child?: number): Session => ({ world: 'twins', at: '2026-12-03T10:00:00Z', answers: [], child })
+    const all = [s(), s(1), s(2), s(1)]
+    expect(sessionsOf(all, 1)).toHaveLength(2)
+    expect(sessionsOf(all, null)).toHaveLength(1)
   })
 })

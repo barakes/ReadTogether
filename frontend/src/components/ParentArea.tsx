@@ -1,9 +1,9 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Account } from './Account'
 import { skill } from '../content/skills'
-import { loadSessions, practicesBy, skillStats, stillHard } from '../engine/progress'
+import { type SkillStats, loadSessions, practicesBy, sessionsOf, skillStats, stillHard } from '../engine/progress'
 import { TEXT_SIZES, type TextSize } from '../engine/settings'
-import type { Child } from '../engine/api'
+import { type Child, type Summary, savedToken, summary } from '../engine/api'
 import type { ThemeId, WorldId } from '../themes/themes'
 
 const WORLD_NAMES: Record<WorldId, string> = { listen: 'שומעים ובוחרים', twins: 'תאומים', blend: 'מחברים', read: 'קוראים בקול' }
@@ -11,6 +11,8 @@ const DAY = 24 * 60 * 60 * 1000
 
 interface Props {
   theme: ThemeId
+  /** The child practising now, when signed in: their week comes from the server, from every device. */
+  child: Child | null
   onPickChild: (child: Child) => void
   onChildren: (kids: Child[] | null) => void
   textSize: TextSize
@@ -23,12 +25,33 @@ interface Props {
  * For the parent: what was practised this week, what is still hard and a tip for it, and settings.
  * Plain words, no scores to compare, and a reminder that this isn't a diagnosis.
  */
-export function ParentArea({ theme, onPickChild, onChildren, textSize, onTextSize, onChangeFriend, onBack }: Props) {
-  const sessions = useMemo(() => loadSessions(), [])
-  const weekAgo = new Date(Date.now() - 7 * DAY)
-  const stats = skillStats(sessions, weekAgo)
-  const hard = stillHard(stats)
-  const byWorld = practicesBy(sessions, weekAgo)
+export function ParentArea({ theme, child, onPickChild, onChildren, textSize, onTextSize, onChangeFriend, onBack }: Props) {
+  const childId = child?.id ?? null
+  const sessions = useMemo(() => sessionsOf(loadSessions(), childId), [childId])
+  const weekAgo = useMemo(() => new Date(Date.now() - 7 * DAY), [])
+
+  // Signed in with a child chosen: the week from the server (every device). Otherwise, or if the server
+  // can't be reached, what was kept on this device.
+  const [fromServer, setFromServer] = useState<{ child: number; summary: Summary } | 'failed' | null>(null)
+  useEffect(() => {
+    const token = savedToken()
+    if (!token || childId === null) return
+    let gone = false
+    summary(token, childId)
+      .then((s) => !gone && setFromServer({ child: childId, summary: s }))
+      .catch(() => !gone && setFromServer('failed'))
+    return () => {
+      gone = true
+    }
+  }, [childId])
+
+  const server = fromServer && fromServer !== 'failed' && fromServer.child === childId ? fromServer.summary : null
+  const loading = childId !== null && savedToken() !== null && fromServer === null
+  const stats: SkillStats[] = server ? server.skills : skillStats(sessions, weekAgo)
+  const hard: SkillStats[] = server
+    ? server.stillHard.slice(0, 2).map((id) => server.skills.find((s) => s.skill === id)!).filter(Boolean)
+    : stillHard(stats)
+  const byWorld = server ? server.practices : practicesBy(sessions, weekAgo)
   const total = byWorld.listen + byWorld.twins + byWorld.blend + byWorld.read
 
   return (
@@ -39,8 +62,11 @@ export function ParentArea({ theme, onPickChild, onChildren, textSize, onTextSiz
       </header>
 
       <section className="panel">
-        <h2>השבוע</h2>
-        {total === 0 ? (
+        <h2>{child ? <>השבוע של <bdi>{child.nickname}</bdi></> : 'השבוע'}</h2>
+        {fromServer === 'failed' && <p className="hint">אין חיבור לשרת, אז מוצג רק מה שתורגל במכשיר הזה.</p>}
+        {loading ? (
+          <p>טוען...</p>
+        ) : total === 0 ? (
           <p>עוד לא תרגלתם השבוע. כמה דקות ביום, יחד, עושות את ההבדל.</p>
         ) : (
           <>

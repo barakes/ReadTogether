@@ -192,6 +192,7 @@ export default function App() {
     page = (
       <ParentArea
         theme={current.id}
+        child={child}
         onPickChild={pickChild}
         onChildren={gotChildren}
         textSize={textSize}

@@ -99,6 +99,16 @@ export const plan = (token: string, childId: number, world: PracticeWorld) =>
     PLAN_WAIT_MS,
   ).then((r): Weights => Object.fromEntries(r.skills.map((s) => [s.skill, s.weight])))
 
+export interface Summary {
+  practices: Record<PracticeWorld, number>
+  skills: { skill: string; asked: number; firstTry: number }[]
+  stillHard: string[]
+}
+
+/** What a child practised in the last `days` days, on every device. */
+export const summary = (token: string, childId: number, days = 7) =>
+  call<Summary>('GET', `/api/children/${childId}/summary?days=${days}`, token)
+
 // Practices not sent yet (no internet on the tablet, the server asleep): kept here and sent next time.
 const OUTBOX_KEY = 'readtogether.outbox'
 const OUTBOX_MAX = 50

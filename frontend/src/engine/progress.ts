@@ -97,3 +97,7 @@ export function stickersOf(sessions: Session[], child: number | null): string[] 
 export function albumSlots(count: number): number {
   return (Math.floor(count / ALBUM_PAGE) + 1) * ALBUM_PAGE
 }
+
+/** The practices of one child on this device (without an account: those kept without a child). */
+export const sessionsOf = (sessions: Session[], child: number | null) =>
+  sessions.filter((s) => (s.child ?? null) === child)
