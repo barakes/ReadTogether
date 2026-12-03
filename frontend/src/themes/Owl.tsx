@@ -6,7 +6,7 @@ export type Mood = 'happy' | 'listening' | 'cheering'
 export function Owl({ mood = 'happy', size = 140 }: { mood?: Mood; size?: number }) {
   const wingsUp = mood === 'cheering'
   return (
-    <svg className={`owl owl-${mood}`} width={size} height={size} viewBox="0 0 200 200" role="img" aria-label="ינשוף">
+    <svg className={`helper owl owl-${mood}`} width={size} height={size} viewBox="0 0 200 200" role="img" aria-label="ינשוף">
       {/* wings */}
       <ellipse cx="42" cy={wingsUp ? 92 : 122} rx="22" ry="40" transform={`rotate(${wingsUp ? -35 : 12} 42 ${wingsUp ? 92 : 122})`} className="owl-wing" />
       <ellipse cx="158" cy={wingsUp ? 92 : 122} rx="22" ry="40" transform={`rotate(${wingsUp ? 35 : -12} 158 ${wingsUp ? 92 : 122})`} className="owl-wing" />

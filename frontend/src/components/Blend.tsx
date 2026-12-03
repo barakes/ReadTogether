@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { makeBlendSession } from '../engine/blend'
 import { playPart, playWord, say } from '../engine/voice'
-import { Owl, type Mood } from '../themes/Owl'
+import { Helper } from '../themes/Helper'
+import type { Mood } from '../themes/Owl'
 import type { Answer } from './Practice'
 
 type Stage = 'tap' | 'joined' | 'solved'
@@ -28,7 +29,7 @@ export function Blend({ onDone }: { onDone: (answers: Answer[]) => void }) {
     setStage('tap')
     setFaded([])
     setTries(0)
-    if (index === 0) say('inOrder')
+    if (index === 0) void say('inOrder')
   }, [index])
 
   function tapPart(i: number) {
@@ -36,21 +37,20 @@ export function Blend({ onDone }: { onDone: (answers: Answer[]) => void }) {
     if (i !== next) {
       setNudge(true)
       setTimeout(() => setNudge(false), 700)
-      playPart(round.word, next)
+      void playPart(round.word, next)
       return
     }
-    playPart(round.word, i)
     if (i + 1 < round.word.parts.length) {
+      void playPart(round.word, i)
       setNext(i + 1)
       return
     }
     setNext(i + 1)
-    // The last card: a moment to hear it, then the cards join and the word is said whole.
-    setTimeout(() => {
+    // The last card: hear it to its end, then the cards join, the word is said whole, and then the question.
+    playPart(round.word, i).then(() => {
       setStage('joined')
-      playWord(round.word)
-      setTimeout(() => say('whichPicture'), 1400)
-    }, 900)
+      playWord(round.word).then((whole) => whole && say('whichPicture'))
+    })
   }
 
   function pickPicture(id: string) {
@@ -59,18 +59,18 @@ export function Blend({ onDone }: { onDone: (answers: Answer[]) => void }) {
     setTries(triesNow)
     if (id !== round.word.id) {
       setFaded((f) => [...f, id])
-      say('again')
-      setTimeout(() => playWord(round.word), 1300)
+      say('again').then((whole) => whole && playWord(round.word))
       return
     }
     setStage('solved')
-    say('yes')
     const all = [...answers, { syllableId: round.word.id, tries: triesNow }]
     setAnswers(all)
-    setTimeout(() => {
-      if (index + 1 < rounds.length) setIndex(index + 1)
-      else onDone(all)
-    }, 1800)
+    say('yes').then(() =>
+      setTimeout(() => {
+        if (index + 1 < rounds.length) setIndex(index + 1)
+        else onDone(all)
+      }, 300),
+    )
   }
 
   return (
@@ -78,7 +78,7 @@ export function Blend({ onDone }: { onDone: (answers: Answer[]) => void }) {
       <div className="progress" aria-label={`שאלה ${index + 1} מתוך ${rounds.length}`}>
         {rounds.map((r, i) => <span key={r.word.id} className={i < index ? 'dot done' : i === index ? 'dot now' : 'dot'} />)}
       </div>
-      <Owl mood={mood} size={110} />
+      <Helper mood={mood} size={110} />
       <div className={stage === 'tap' ? 'parts' : 'parts joined'} aria-label={stage === 'tap' ? 'חלקי המילה' : round.word.text}>
         {round.word.parts.map((part, i) => (
           <button

@@ -27,6 +27,38 @@
   }
 }
 
+/* The sport world: a stadium's blue, with a ball's black and white. */
+:root[data-theme='sport'] {
+  --bg: #eef3fa;
+  --accent: #1f5fae;
+  --border: #c8d4e6;
+}
+
+/* The space world: night, with a soft violet. */
+:root[data-theme='space'] {
+  --bg: #efeefa;
+  --accent: #5a4bb5;
+  --border: #d2cdea;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='sport'] {
+    --bg: #141c27;
+    --surface: #1d2836;
+    --accent: #8fb8f0;
+    --accent-text: #0f1d30;
+    --border: #33435a;
+  }
+
+  :root[data-theme='space'] {
+    --bg: #17152a;
+    --surface: #221f3b;
+    --accent: #b4a8f5;
+    --accent-text: #1c1638;
+    --border: #3d3762;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -184,7 +216,9 @@ button {
   fill: var(--owl-beak);
 }
 
-.owl-cheering {
+.owl-cheering,
+.ball-cheering,
+.robot-cheering {
   animation: hop 0.5s ease 2;
 }
 
@@ -195,7 +229,9 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .owl-cheering {
+  .owl-cheering,
+  .ball-cheering,
+  .robot-cheering {
     animation: none;
   }
 }
@@ -366,4 +402,112 @@ button {
 
 .picture-card {
   font-size: min(64px, 14vw);
+}
+
+/* --- Ball --- */
+
+.ball-body {
+  fill: #ffffff;
+  stroke: #2b2b2b;
+  stroke-width: 4;
+}
+
+.ball-patch {
+  fill: #2b2b2b;
+}
+
+.ball-eye {
+  fill: #ffffff;
+  stroke: #2b2b2b;
+  stroke-width: 3;
+}
+
+.ball-pupil {
+  fill: #2b2b2b;
+}
+
+.ball-seam {
+  fill: none;
+  stroke: #2b2b2b;
+  stroke-width: 3;
+}
+
+.ball-line,
+.ball-arm {
+  fill: none;
+  stroke: #2b2b2b;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.ball-arm {
+  stroke: var(--accent);
+  stroke-width: 7;
+}
+
+.ball-hand {
+  fill: var(--accent);
+}
+
+/* --- Robot --- */
+
+.robot-body {
+  fill: #c9d2dc;
+  stroke: #56606b;
+  stroke-width: 4;
+}
+
+.robot-screen {
+  fill: #1f2a36;
+}
+
+.robot-eye {
+  fill: #7fe3ff;
+}
+
+.robot-face {
+  fill: none;
+  stroke: #7fe3ff;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.robot-line,
+.robot-arm {
+  fill: none;
+  stroke: #56606b;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.robot-light {
+  fill: #9aa5b1;
+}
+
+.robot-light.on {
+  fill: #ffcf3f;
+}
+
+.robot-button {
+  fill: var(--accent);
+}
+
+/* --- Choosing a friend --- */
+
+.friend {
+  gap: 4px;
+}
+
+.friend-world {
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.link {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

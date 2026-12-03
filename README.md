@@ -15,7 +15,7 @@ npm run dev     # http://localhost:5173
 npm test
 ```
 
-## What's here so far (week 1)
+## What's here so far (weeks 1–2)
 
 - **Listen and pick:** hear a syllable, tap its card out of three. The cards always include the same letter
   with the other vowel, so the child has to listen to the vowel, not only the letter.
@@ -25,7 +25,9 @@ npm test
 - **Blend:** a word in syllable cards (בָּ · נָ · נָה); tap them in order and hear each one, then they slide
   together into the word and it's heard whole; then pick its picture out of three. A card tapped out of turn
   isn't a mistake: the card whose turn it is pulses and says itself. Twelve words without shva.
-- Choosing a world, and the owl, the helper of the animals world.
+- **Three friends to choose from** the first time: יַנְשׁוּפִי the owl (animals), כַּדּוּרִי the ball (sport) and
+  רוֹבּוֹטִי the robot (space), each with its colours and stickers. The exercises are the same in every world;
+  only the wrapping changes. The choice is kept on the device and can be changed from the home screen.
 
 The sounds: `npm run audio` makes every missing file in `frontend/public/audio/` with ElevenLabs
 (set `ELEVENLABS_API_KEY` in the terminal first; it's never kept in a file). A file that isn't there yet is said

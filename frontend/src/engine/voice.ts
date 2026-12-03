@@ -51,22 +51,37 @@ export function prepareSounds(): void {
   }
 }
 
+/**
+ * A sound's promise says how it ended: true when it played to its end, false when the next sound cut it off.
+ * The screens wait for it before going on (so "well done!" is heard whole), and only repeat a sound
+ * after "let's hear it again" if nothing else was played meanwhile.
+ * It never waits more than LONGEST, so a sound that never reports its end can't hold the practice.
+ */
+const LONGEST = 6000
+
+const limited = (sound: Promise<boolean>) =>
+  Promise.race([sound, new Promise<boolean>((resolve) => setTimeout(() => resolve(true), LONGEST))])
+
 /** The browser reads Hebrew text aloud, if it has a Hebrew voice. */
-function speak(text: string): void {
-  if (!('speechSynthesis' in window)) return
+function speak(text: string): Promise<boolean> {
+  if (!('speechSynthesis' in window)) return Promise.resolve(true)
   speechSynthesis.cancel()
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = 'he-IL'
   utterance.rate = 0.8 // slower, for a child
   const hebrew = speechSynthesis.getVoices().find((v) => v.lang.startsWith('he'))
   if (hebrew) utterance.voice = hebrew
-  speechSynthesis.speak(utterance)
+  return new Promise((resolve) => {
+    utterance.onend = () => resolve(true)
+    utterance.onerror = () => resolve(false)
+    speechSynthesis.speak(utterance)
+  })
 }
 
 let asked = 0
 
 /** Plays a sound, stopping whatever was playing. */
-async function play(file: string, fallback: string): Promise<void> {
+async function play(file: string, fallback: string): Promise<boolean> {
   const mine = ++asked
   try {
     current?.stop()
@@ -76,34 +91,36 @@ async function play(file: string, fallback: string): Promise<void> {
   current = null
   if ('speechSynthesis' in window) speechSynthesis.cancel()
   const buffer = await load(file)
-  if (mine !== asked) return // another sound was asked for while this one loaded
-  if (!buffer) {
-    speak(fallback)
-    return
-  }
+  if (mine !== asked) return false // another sound was asked for while this one loaded
+  if (!buffer) return speak(fallback)
   const ctx = audio()
   if (ctx.state !== 'running') await ctx.resume()
   const source = ctx.createBufferSource()
   source.buffer = buffer
   source.connect(ctx.destination)
+  const ended = new Promise<boolean>((resolve) => {
+    // Stopping a sound also ends it; it ended on its own only if it's still the one playing.
+    source.onended = () => resolve(current === source && mine === asked)
+  })
   source.start(ctx.currentTime + LEAD_IN)
   current = source
+  return ended
 }
 
-export function playSyllable(syllable: Syllable): void {
-  void play(syllable.id, syllable.say)
+export function playSyllable(syllable: Syllable): Promise<boolean> {
+  return limited(play(syllable.id, syllable.say))
 }
 
 /** A word of any world: its file is public/audio/w-<id>.mp3 */
-export function playWord(word: { id: string; text: string }): void {
-  void play(`w-${word.id}`, word.text)
+export function playWord(word: { id: string; text: string }): Promise<boolean> {
+  return limited(play(`w-${word.id}`, word.text))
 }
 
 /** One syllable card of a word in "Blend". */
-export function playPart(word: BlendWord, index: number): void {
-  void play(partFile(word, index), word.parts[index].say)
+export function playPart(word: BlendWord, index: number): Promise<boolean> {
+  return limited(play(partFile(word, index), word.parts[index].say))
 }
 
-export function say(line: keyof typeof LINES): void {
-  void play(LINES[line].file, LINES[line].text)
+export function say(line: keyof typeof LINES): Promise<boolean> {
+  return limited(play(LINES[line].file, LINES[line].text))
 }

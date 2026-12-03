@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { blankIndex, letters } from '../content/twins'
 import { makeTwinSession } from '../engine/twins'
 import { playWord, say } from '../engine/voice'
-import { Owl, type Mood } from '../themes/Owl'
+import { Helper } from '../themes/Helper'
+import type { Mood } from '../themes/Owl'
 import type { Answer } from './Practice'
 
 /**
@@ -27,11 +28,15 @@ export function Twins({ onDone }: { onDone: (answers: Answer[]) => void }) {
     setTries(0)
     setMood('listening')
     if (index === 0) {
-      say('missing')
-      const t = setTimeout(() => playWord(round.word), 1700)
-      return () => clearTimeout(t)
+      let gone = false
+      say('missing').then((whole) => {
+        if (whole && !gone) void playWord(round.word)
+      })
+      return () => {
+        gone = true
+      }
     }
-    playWord(round.word)
+    void playWord(round.word)
   }, [index, round])
 
   function pick(letter: string) {
@@ -40,18 +45,19 @@ export function Twins({ onDone }: { onDone: (answers: Answer[]) => void }) {
     setTries(triesNow)
     if (letter !== round.word.letter) {
       setFaded((f) => [...f, letter])
-      say('again')
-      setTimeout(() => playWord(round.word), 1300)
+      say('again').then((whole) => whole && playWord(round.word))
       return
     }
     setMood('cheering')
-    playWord(round.word)
     const all = [...answers, { syllableId: round.word.id, tries: triesNow }]
     setAnswers(all)
-    setTimeout(() => {
-      if (index + 1 < rounds.length) setIndex(index + 1)
-      else onDone(all)
-    }, 1900)
+    // The whole word once more, heard to its end, then on to the next.
+    playWord(round.word).then(() =>
+      setTimeout(() => {
+        if (index + 1 < rounds.length) setIndex(index + 1)
+        else onDone(all)
+      }, 500),
+    )
   }
 
   return (
@@ -59,7 +65,7 @@ export function Twins({ onDone }: { onDone: (answers: Answer[]) => void }) {
       <div className="progress" aria-label={`שאלה ${index + 1} מתוך ${rounds.length}`}>
         {rounds.map((r, i) => <span key={r.word.id} className={i < index ? 'dot done' : i === index ? 'dot now' : 'dot'} />)}
       </div>
-      <Owl mood={mood} size={110} />
+      <Helper mood={mood} size={110} />
       <button type="button" className="picture" onClick={() => playWord(round.word)} aria-label="לשמוע את המילה">
         <span aria-hidden="true">{round.word.picture}</span>
       </button>
