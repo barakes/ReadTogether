@@ -26,6 +26,7 @@ export interface Word {
   /**
    * What the voice is given instead of the text, when it says the text wrong.
    * דֶּלֶת is spelled like the letter's name (דָּלֶת), so the voice reads "dalet"; with ט it can't be the letter.
+   * דְּבוֹרָה came out with a "b"; with וו (as in וופל) there's no ב to read hard.
    */
   say?: string
 }
@@ -34,7 +35,7 @@ export const WORDS: Word[] = [
   { id: 'dag', text: 'דָּג', picture: '🐟', pair: 'dalet-resh', letter: 'ד' },
   { id: 'dov', text: 'דֹּב', picture: '🐻', pair: 'dalet-resh', letter: 'ד' },
   { id: 'delet', text: 'דֶּלֶת', picture: '🚪', pair: 'dalet-resh', letter: 'ד', say: 'דֶּלֶט' },
-  { id: 'dvora', text: 'דְּבוֹרָה', picture: '🐝', pair: 'dalet-resh', letter: 'ד' },
+  { id: 'dvora', text: 'דְּבוֹרָה', picture: '🐝', pair: 'dalet-resh', letter: 'ד', say: 'דְּווֹרָה' },
   { id: 'regel', text: 'רֶגֶל', picture: '🦵', pair: 'dalet-resh', letter: 'ר' },
   { id: 'rakevet', text: 'רַכֶּבֶת', picture: '🚂', pair: 'dalet-resh', letter: 'ר' },
   { id: 'robot', text: 'רוֹבּוֹט', picture: '🤖', pair: 'dalet-resh', letter: 'ר' },
