@@ -22,7 +22,7 @@ import io.github.barakes.readtogether.limits.TooManyAttemptsException;
 
 /**
  * POST /api/children/{id}/practices  {world, answers: [{itemId, skill, tries}]} -> 204
- * GET  /api/children/{id}/summary?days=7 -> {practices: {listen, twins, blend, read}, skills: [...], stillHard: [...]}
+ * GET  /api/children/{id}/summary?days=7 -> {practices: {listen, twins, blend, read, story}, skills: [...], stillHard: [...]}
  * GET  /api/children/{id}/plan?world=twins -> {world, skills: [{skill, mastery, practiced, weight}]}
  * Both only for the signed-in parent's own child (404 otherwise).
  */

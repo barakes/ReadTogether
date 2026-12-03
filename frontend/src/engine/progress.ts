@@ -80,7 +80,7 @@ export function stillHard(stats: SkillStats[], limit = 2): SkillStats[] {
 
 /** How many practices since `from`, in each world. */
 export function practicesBy(sessions: Session[], from: Date): Record<WorldId, number> {
-  const count: Record<WorldId, number> = { listen: 0, twins: 0, blend: 0, read: 0 }
+  const count: Record<WorldId, number> = { listen: 0, twins: 0, blend: 0, read: 0, story: 0 }
   for (const s of sessions) if (new Date(s.at) >= from) count[s.world]++
   return count
 }

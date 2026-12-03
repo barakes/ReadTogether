@@ -2,7 +2,7 @@
 // The exercises are the same in every world; only the wrapping changes.
 
 export type ThemeId = 'animals' | 'sport' | 'space'
-export type WorldId = 'listen' | 'twins' | 'blend' | 'read'
+export type WorldId = 'listen' | 'twins' | 'blend' | 'read' | 'story'
 
 export interface Theme {
   id: ThemeId
@@ -13,9 +13,9 @@ export interface Theme {
 }
 
 export const THEMES: Theme[] = [
-  { id: 'animals', helper: 'יַנְשׁוּפִי', title: 'חַיּוֹת', stickers: { listen: '🦔', twins: '🦊', blend: '🐢', read: '🦉' } },
-  { id: 'sport', helper: 'כַּדּוּרִי', title: 'סְפּוֹרְט', stickers: { listen: '🏆', twins: '🥇', blend: '👟', read: '🎯' } },
-  { id: 'space', helper: 'רוֹבּוֹטִי', title: 'חָלָל', stickers: { listen: '🚀', twins: '🪐', blend: '⭐', read: '🛸' } },
+  { id: 'animals', helper: 'יַנְשׁוּפִי', title: 'חַיּוֹת', stickers: { listen: '🦔', twins: '🦊', blend: '🐢', read: '🦉', story: '🐿️' } },
+  { id: 'sport', helper: 'כַּדּוּרִי', title: 'סְפּוֹרְט', stickers: { listen: '🏆', twins: '🥇', blend: '👟', read: '🎯', story: '🏅' } },
+  { id: 'space', helper: 'רוֹבּוֹטִי', title: 'חָלָל', stickers: { listen: '🚀', twins: '🪐', blend: '⭐', read: '🛸', story: '☄️' } },
 ]
 
 const KEY = 'readtogether.theme'

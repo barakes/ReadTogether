@@ -81,7 +81,7 @@ export const addChild = (token: string, nickname: string, theme: Child['theme'])
 
 export const deleteChild = (token: string, id: number) => call<void>('DELETE', `/api/children/${id}`, token)
 
-export type PracticeWorld = 'listen' | 'twins' | 'blend' | 'read'
+export type PracticeWorld = 'listen' | 'twins' | 'blend' | 'read' | 'story'
 
 export const savePractice = (token: string, childId: number, world: PracticeWorld, answers: Answer[]) =>
   call<void>('POST', `/api/children/${childId}/practices`, token, { world, answers })

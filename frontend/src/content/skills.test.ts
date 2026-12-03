@@ -11,6 +11,7 @@ describe('skills', () => {
       ...WORDS.map((w) => `pair:${w.pair}`),
       ...BLEND_WORDS.map((w) => `blend:${w.parts.length}`),
       ...BLEND_WORDS.map((w) => `read:${w.parts.length}`),
+      'read:sentence',
     ]
     const known = new Set(SKILLS.map((s) => s.id))
     for (const id of reported) expect(known.has(id), id).toBe(true)

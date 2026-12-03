@@ -13,6 +13,7 @@ import { LINES } from '../src/content/lines.ts'
 import { SYLLABLES } from '../src/content/syllables.ts'
 import { BLEND_WORDS, partFile } from '../src/content/blend.ts'
 import { WORDS } from '../src/content/twins.ts'
+import { STORIES, bare, sentenceFile, storyWordFile, wordsOf } from '../src/content/stories.ts'
 
 const VOICE_ID = process.env.VOICE_ID ?? 'cgSgspJ2msm6clMCkdW9' // Jessica, one of ElevenLabs' own voices (free plans can use those through the API)
 const MODEL = process.env.MODEL ?? 'eleven_v3'
@@ -31,6 +32,9 @@ const items = [
   ...WORDS.map((w) => ({ file: `w-${w.id}`, text: w.say ?? w.text })),
   ...BLEND_WORDS.map((w) => ({ file: `w-${w.id}`, text: w.say ?? w.text })),
   ...BLEND_WORDS.flatMap((w) => w.parts.map((p, i) => ({ file: partFile(w, i), text: p.say }))),
+  // Stories: every sentence whole, and every word alone (for tapping), each word once.
+  ...STORIES.flatMap((story) => story.sentences.map((s, i) => ({ file: sentenceFile(story, i), text: s.text }))),
+  ...STORIES.flatMap((story) => story.sentences.flatMap((s) => wordsOf(s).map((w) => ({ file: storyWordFile(w), text: bare(w) })))),
 ]
   // A word in two worlds (banana, limon) has one file.
   .filter((item, i, all) => all.findIndex((other) => other.file === item.file) === i).filter((i) => only.length === 0 || only.includes(i.file))

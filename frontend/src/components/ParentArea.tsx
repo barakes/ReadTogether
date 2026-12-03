@@ -6,7 +6,7 @@ import { TEXT_SIZES, type TextSize } from '../engine/settings'
 import { type Child, type Summary, savedToken, summary } from '../engine/api'
 import type { ThemeId, WorldId } from '../themes/themes'
 
-const WORLD_NAMES: Record<WorldId, string> = { listen: 'שומעים ובוחרים', twins: 'תאומים', blend: 'מחברים', read: 'קוראים בקול' }
+const WORLD_NAMES: Record<WorldId, string> = { listen: 'שומעים ובוחרים', twins: 'תאומים', blend: 'מחברים', read: 'קוראים בקול', story: 'סיפורים' }
 const DAY = 24 * 60 * 60 * 1000
 
 interface Props {
@@ -52,7 +52,7 @@ export function ParentArea({ theme, child, onPickChild, onChildren, textSize, on
     ? server.stillHard.slice(0, 2).map((id) => server.skills.find((s) => s.skill === id)!).filter(Boolean)
     : stillHard(stats)
   const byWorld = server ? server.practices : practicesBy(sessions, weekAgo)
-  const total = byWorld.listen + byWorld.twins + byWorld.blend + byWorld.read
+  const total = Object.values(byWorld).reduce((a, b) => a + b, 0)
 
   return (
     <main className="parent">

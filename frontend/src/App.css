@@ -1130,3 +1130,98 @@ button {
   font-size: 15px;
   color: var(--muted);
 }
+
+/* --- Stories --- */
+
+.story-title {
+  margin: -6px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* The page of the story: the sentences already read stay, smaller and quieter, so the story grows. */
+.story-page {
+  width: min(680px, 100%);
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  font-family: var(--reading);
+}
+
+.story-line {
+  margin: 0;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.story-line.read {
+  font-size: calc(24px * var(--scale));
+  color: var(--muted);
+}
+
+.story-line.now {
+  margin-top: 6px;
+  font-size: calc(min(52px, 10vw) * var(--scale));
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0 0.3em;
+}
+
+.story-word {
+  font: inherit;
+  color: inherit;
+}
+
+/* Word by word: each word becomes a small tile the child can tap to hear. */
+.story-line.words .story-word {
+  padding: 0 0.18em 0.06em;
+  border-radius: 12px;
+  border: 2px solid var(--tile-edge);
+  background: var(--tile);
+  box-shadow: 0 4px 0 var(--tile-edge);
+}
+
+.story-line.words .story-word:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--tile-edge);
+}
+
+.story-picture {
+  font-size: 0.9em;
+}
+
+.story-picture.pop {
+  animation: pop 0.4s ease;
+}
+
+/* A phone: five worlds and the album have to fit with less scrolling, so the tiles and the friend are smaller. */
+@media (max-width: 520px) {
+  .worlds {
+    gap: 16px 12px;
+  }
+
+  .world {
+    padding: 12px 10px 12px;
+  }
+
+  .world-sample {
+    font-size: 40px;
+  }
+
+  .world-title {
+    font-size: 19px;
+  }
+
+  main.center > .helper:first-child {
+    width: 110px;
+    height: 110px;
+  }
+
+  h1 {
+    font-size: 38px;
+  }
+}

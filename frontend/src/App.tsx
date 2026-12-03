@@ -4,10 +4,13 @@ import { ParentArea } from './components/ParentArea'
 import { ParentGate } from './components/ParentGate'
 import { Practice } from './components/Practice'
 import { ReadAloud } from './components/ReadAloud'
+import { StoryTime } from './components/StoryTime'
+import { FRIEND_PREFIX, nextStory } from './engine/stories'
+import type { Story } from './content/stories'
 import { Twins } from './components/Twins'
 import { type Child, children as listChildren, plan, saveChildId, savedChildId, savedToken, sendPractices } from './engine/api'
 import type { Weights } from './engine/plan'
-import { type Answer, albumSlots, loadSessions, saveSession, stickersOf } from './engine/progress'
+import { type Answer, albumSlots, loadSessions, saveSession, sessionsOf, stickersOf } from './engine/progress'
 import { TEXT_SIZES, type TextSize, saveTextSize, savedTextSize } from './engine/settings'
 import { prepareSounds, say, stopSounds } from './engine/voice'
 import { Helper, ThemeContext } from './themes/Helper'
@@ -19,7 +22,7 @@ type Screen =
   | { name: 'who' }
   | { name: 'home' }
   | { name: 'parent' }
-  | { name: 'play'; world: WorldId; weights?: Weights }
+  | { name: 'play'; world: WorldId; weights?: Weights; story?: Story }
   | { name: 'loading'; world: WorldId }
   | { name: 'done'; world: WorldId; answers: Answer[] }
   | { name: 'album' }
@@ -29,6 +32,7 @@ const WORLDS: { id: WorldId; title: string; sample: string }[] = [
   { id: 'twins', title: 'תְּאוֹמִים', sample: 'ד ר' },
   { id: 'blend', title: 'מְחַבְּרִים', sample: 'בָּ+נָה' },
   { id: 'read', title: 'קוֹרְאִים בְּקוֹל', sample: 'מָטוֹס' },
+  { id: 'story', title: 'סִפּוּרִים', sample: 'בָּא.' },
 ]
 
 export default function App() {
@@ -96,6 +100,11 @@ export default function App() {
     prepareSounds()
     const mine = ++run.current
     const token = savedToken()
+    if (world === 'story') {
+      // The story is chosen once, when the world is opened, so it stays the same until it's read to the end.
+      setScreen({ name: 'play', world, story: nextStory(sessionsOf(loadSessions(), child?.id ?? null), FRIEND_PREFIX[current.id]) })
+      return
+    }
     if (!token || !child || world === 'blend' || world === 'read') {
       setScreen({ name: 'play', world })
       return
@@ -219,8 +228,10 @@ export default function App() {
         <Twins key={run.current} onDone={finish('twins')} weights={screen.weights} />
       ) : screen.world === 'blend' ? (
         <Blend key={run.current} onDone={finish('blend')} />
-      ) : (
+      ) : screen.world === 'read' ? (
         <ReadAloud key={run.current} onDone={finish('read')} />
+      ) : (
+        <StoryTime key={run.current} story={screen.story!} onDone={finish('story')} />
       )
     page = (
       <>

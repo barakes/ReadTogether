@@ -17,7 +17,7 @@ import io.github.barakes.readtogether.Errors;
 @Service
 public class PracticeService {
 
-    public static final List<String> WORLDS = List.of("listen", "twins", "blend", "read");
+    public static final List<String> WORLDS = List.of("listen", "twins", "blend", "read", "story");
     private static final Pattern ITEM = Pattern.compile("[a-z0-9-]{1,40}");
     private static final Pattern SKILL = Pattern.compile("[a-z0-9:-]{1,40}");
     static final int MAX_ANSWERS = 20;
@@ -56,7 +56,7 @@ public class PracticeService {
     @Transactional
     public void save(Long childId, String world, List<Answer> given) {
         if (world == null || !WORLDS.contains(world)) {
-            throw new Errors.BadRequest("The world is listen, twins, blend or read");
+            throw new Errors.BadRequest("The world is listen, twins, blend, read or story");
         }
         if (given == null || given.isEmpty() || given.size() > MAX_ANSWERS) {
             throw new Errors.BadRequest("A practice has 1 to 20 answers");
@@ -93,7 +93,7 @@ public class PracticeService {
     @Transactional(readOnly = true)
     public Plan plan(Long childId, String world) {
         if (world == null || !WORLDS.contains(world)) {
-            throw new Errors.BadRequest("The world is listen, twins, blend or read");
+            throw new Errors.BadRequest("The world is listen, twins, blend, read or story");
         }
         var now = clock.instant();
         var answered = answers.answersIn(childId, world, now.minus(PLAN_WINDOW)).stream()
