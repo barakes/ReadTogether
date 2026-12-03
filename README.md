@@ -15,6 +15,33 @@ npm run dev     # http://localhost:5173
 npm test
 ```
 
+The server (`backend`, Java 25 and Spring Boot 4): `./gradlew test` runs its tests against a real, temporary
+PostgreSQL in Docker (Testcontainers), so Docker has to be running.
+
+## The server (week 3)
+
+Parents have accounts; children are only a nickname under a parent; practices and their answers under a child.
+
+| | |
+|---|---|
+| `POST /api/parents` `{email, password}` | sign up (and signed in): `201 {token}`; 409 if the email has an account |
+| `POST /api/sessions` `{email, password}` | sign in: `{token}`; 401 when wrong (the same 401 for a wrong password and an unknown email) |
+| `DELETE /api/sessions` | sign out |
+| `GET /api/me` · `DELETE /api/me` | the account; deleting it deletes everything under it |
+| `GET /api/children` · `POST /api/children` `{nickname, theme}` · `DELETE /api/children/{id}` | the parent's own children only (404 for anyone else's) |
+| `POST /api/children/{id}/practices` `{world, answers: [{itemId, skill, tries}]}` | keeps a practice |
+| `GET /api/children/{id}/summary?days=7` | practices per world, each skill's counts, and what's still hard |
+
+Every request but signing up and in carries `Authorization: Bearer <token>`.
+
+- **Passwords:** BCrypt. A wrong password and an email with no account take the same time and get the same answer,
+  so the answer doesn't tell which emails have an account.
+- **Sign-ins:** a random 32-byte token; the server keeps only its SHA-256, so a copy of the database is no way in.
+  Tokens last 90 days, and expired ones are cleared daily.
+- **Limits per address:** 10 failed sign-ins in 15 minutes, 5 sign-ups an hour.
+- **Deleting:** the database deletes everything under a parent or a child (`ON DELETE CASCADE`).
+- **Privacy:** a child is a nickname and a chosen world. No name, no age, no voice.
+
 ## What's here so far (weeks 1–2)
 
 - **Listen and pick:** hear a syllable, tap its card out of three. The cards always include the same letter
