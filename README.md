@@ -15,15 +15,21 @@ npm run dev     # http://localhost:5173
 npm test
 ```
 
-## What's here so far (week 1, step 1)
+## What's here so far (week 1)
 
 - **Listen and pick:** hear a syllable, tap its card out of three. The cards always include the same letter
   with the other vowel, so the child has to listen to the vowel, not only the letter.
-- Ten syllables: מ, ל, בּ, שׁ, ר with kamatz and hiriq.
-- The owl, the helper of the animals world.
+  Ten syllables: מ, ל, בּ, שׁ, ר with kamatz and hiriq.
+- **Twins:** a picture and its word with one letter missing; pick it out of two letters that look alike
+  (ד/ר, ה/ח, ו/ן, ב/כ). Eight words a practice: from each pair, one word with each of its letters.
+- Choosing a world, and the owl, the helper of the animals world.
 
-The sounds: recorded files go in `frontend/public/audio/<id>.mp3`. Until they're recorded, the browser's own
-Hebrew voice stands in (when the browser has one).
+The sounds: `npm run audio` makes every missing file in `frontend/public/audio/` with ElevenLabs
+(set `ELEVENLABS_API_KEY` in the terminal first; it's never kept in a file). A file that isn't there yet is said
+by the browser's own Hebrew voice instead. Sounds are loaded in advance and start a moment after they're asked
+for, so the start of a short syllable isn't cut off.
+
+Pictures are emoji, for now.
 
 ## Where the exercises come from
 

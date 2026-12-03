@@ -1,0 +1,67 @@
+// "Twins": letters that look alike and get mixed up (the Ministry of Education's list of reading errors):
+// ד/ר, ה/ח, ו/ן, ב/כ. For each pair, words with a picture, and the letter that's missing in the word.
+
+export interface TwinPair {
+  id: string
+  letters: [string, string]
+}
+
+export const PAIRS: TwinPair[] = [
+  { id: 'dalet-resh', letters: ['ד', 'ר'] },
+  { id: 'he-het', letters: ['ה', 'ח'] },
+  { id: 'vav-nun', letters: ['ו', 'ן'] },
+  { id: 'bet-kaf', letters: ['ב', 'כ'] },
+]
+
+export interface Word {
+  /** Also the audio file's name: public/audio/w-<id>.mp3 */
+  id: string
+  /** As the child sees it, with niqqud. */
+  text: string
+  /** A picture everyone knows, so the child knows the word before reading it. */
+  picture: string
+  pair: string
+  /** The letter that's left out, for the child to pick. */
+  letter: string
+}
+
+export const WORDS: Word[] = [
+  { id: 'dag', text: 'דָּג', picture: '🐟', pair: 'dalet-resh', letter: 'ד' },
+  { id: 'dov', text: 'דֹּב', picture: '🐻', pair: 'dalet-resh', letter: 'ד' },
+  { id: 'regel', text: 'רֶגֶל', picture: '🦵', pair: 'dalet-resh', letter: 'ר' },
+  { id: 'rakevet', text: 'רַכֶּבֶת', picture: '🚂', pair: 'dalet-resh', letter: 'ר' },
+
+  { id: 'har', text: 'הַר', picture: '⛰️', pair: 'he-het', letter: 'ה' },
+  { id: 'banana', text: 'בָּנָנָה', picture: '🍌', pair: 'he-het', letter: 'ה' },
+  { id: 'hatul', text: 'חָתוּל', picture: '🐱', pair: 'he-het', letter: 'ח' },
+  { id: 'halav', text: 'חָלָב', picture: '🥛', pair: 'he-het', letter: 'ח' },
+
+  { id: 'vered', text: 'וֶרֶד', picture: '🌹', pair: 'vav-nun', letter: 'ו' },
+  { id: 'vafel', text: 'וָפֶל', picture: '🧇', pair: 'vav-nun', letter: 'ו' },
+  { id: 'balon', text: 'בָּלוֹן', picture: '🎈', pair: 'vav-nun', letter: 'ן' },
+  { id: 'limon', text: 'לִימוֹן', picture: '🍋', pair: 'vav-nun', letter: 'ן' },
+
+  { id: 'bayit', text: 'בַּיִת', picture: '🏠', pair: 'bet-kaf', letter: 'ב' },
+  { id: 'beitsa', text: 'בֵּיצָה', picture: '🥚', pair: 'bet-kaf', letter: 'ב' },
+  { id: 'kelev', text: 'כֶּלֶב', picture: '🐕', pair: 'bet-kaf', letter: 'כ' },
+  { id: 'kochav', text: 'כּוֹכָב', picture: '⭐', pair: 'bet-kaf', letter: 'כ' },
+]
+
+/**
+ * A word split into letters, each with its niqqud (a letter's marks stay with it).
+ * "דָּג" → ["דָּ", "ג"].
+ */
+export function letters(text: string): string[] {
+  const out: string[] = []
+  for (const ch of text) {
+    const isMark = /[֑-ׇ]/.test(ch)
+    if (isMark && out.length > 0) out[out.length - 1] += ch
+    else out.push(ch)
+  }
+  return out
+}
+
+/** Where the missing letter is: the first letter of the word that is that letter. */
+export function blankIndex(word: Word): number {
+  return letters(word.text).findIndex((l) => l[0] === word.letter)
+}

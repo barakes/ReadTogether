@@ -1,5 +1,6 @@
 import { LINES } from '../content/lines'
 import { SYLLABLES, type Syllable } from '../content/syllables'
+import { WORDS, type Word } from '../content/twins'
 
 // Playing sounds, through the browser's audio engine (Web Audio).
 //
@@ -42,6 +43,7 @@ export function prepareSounds(): void {
   void audio().resume()
   for (const s of SYLLABLES) void load(s.id)
   for (const line of Object.values(LINES)) void load(line.file)
+  for (const w of WORDS) void load(`w-${w.id}`)
 }
 
 /** The browser reads Hebrew text aloud, if it has a Hebrew voice. */
@@ -85,6 +87,10 @@ async function play(file: string, fallback: string): Promise<void> {
 
 export function playSyllable(syllable: Syllable): void {
   void play(syllable.id, syllable.say)
+}
+
+export function playWord(word: Word): void {
+  void play(`w-${word.id}`, word.text)
 }
 
 export function say(line: keyof typeof LINES): void {

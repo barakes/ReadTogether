@@ -6,4 +6,5 @@ export const LINES = {
   again: { file: 'line-again', text: 'בּוֹאוּ נִשְׁמַע שׁוּב' },
   yes: { file: 'line-yes', text: 'נָכוֹן! כׇּל הַכָּבוֹד' },
   done: { file: 'line-done', text: 'סִיַּמְתֶּם! קִבַּלְתֶּם מַדְבֵּקָה' },
+  missing: { file: 'line-missing', text: 'אֵיזוֹ אוֹת חֲסֵרָה?' },
 } as const
