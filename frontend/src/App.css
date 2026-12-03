@@ -25,6 +25,7 @@
   --accent-edge: #1d5232;
   --accent-text: #ffffff;
   --mark: #e9a23b;
+  --guide: #cfdfb9;
 
   --surface: #ffffff;
   --border: #d3dcc6;
@@ -48,6 +49,7 @@
   --accent: #e8661f;
   --accent-edge: #a8430d;
   --mark: #1f5fae;
+  --guide: #d3e0ee;
   --border: #c6d5e6;
 }
 
@@ -65,6 +67,7 @@
   --accent-edge: #c58e0e;
   --accent-text: #1d1a3a;
   --mark: #7fe3ff;
+  --guide: #3a4386;
   --surface: #20265a;
   --border: #3c4389;
   color-scheme: dark;
@@ -84,6 +87,7 @@
     --accent: #8fd3a4;
     --accent-edge: #4c9466;
     --accent-text: #0f2417;
+    --guide: #34503d;
     --surface: #1d3024;
     --border: #36513f;
     --owl: #a5835f;
@@ -104,6 +108,7 @@
     --accent-edge: #b8531b;
     --accent-text: #26110a;
     --mark: #8fb8f0;
+    --guide: #2c4260;
     --surface: #18263a;
     --border: #304661;
   }
@@ -1224,4 +1229,32 @@ button {
   h1 {
     font-size: 38px;
   }
+}
+
+/* --- Writing --- */
+
+/* The board: a big tile with the letter pale on it, to go over with a finger. */
+.trace-board {
+  width: min(320px, 78vw);
+  height: min(320px, 78vw);
+  border-radius: 28px;
+  border: 3px solid var(--tile-edge);
+  background: var(--tile);
+  box-shadow: 0 7px 0 var(--tile-edge);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.trace-under {
+  min-height: 64px;
+  display: grid;
+  place-items: center;
+}
+
+.trace-example {
+  margin: 0;
+  font-family: var(--reading);
+  font-size: calc(40px * var(--scale));
+  font-weight: 600;
+  animation: pop 0.4s ease;
 }

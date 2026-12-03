@@ -248,6 +248,7 @@ class ApiTest {
                 .andExpect(jsonPath("$.practices.blend").value(0))
                 .andExpect(jsonPath("$.practices.read").value(0))
                 .andExpect(jsonPath("$.practices.story").value(0))
+                .andExpect(jsonPath("$.practices.write").value(0))
                 .andExpect(jsonPath("$.skills[0].skill").value("pair:dalet-resh"))
                 .andExpect(jsonPath("$.skills[0].asked").value(3))
                 .andExpect(jsonPath("$.skills[0].firstTry").value(1))

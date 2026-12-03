@@ -2,6 +2,7 @@ import { LINES } from '../content/lines'
 import { SYLLABLES, type Syllable } from '../content/syllables'
 import { BLEND_WORDS, type BlendWord, partFile } from '../content/blend'
 import { WORDS } from '../content/twins'
+import { TRACE_LETTERS, type TraceLetter, letterFile } from '../content/writing'
 import { STORIES, type Story, bare, sentenceFile, storyWordFile, wordsOf } from '../content/stories'
 
 // Playing sounds, through the browser's audio engine (Web Audio).
@@ -50,6 +51,7 @@ export function prepareSounds(): void {
     void load(`w-${w.id}`)
     w.parts.forEach((_, i) => void load(partFile(w, i)))
   }
+  for (const l of TRACE_LETTERS) void load(letterFile(l))
   for (const story of STORIES)
     story.sentences.forEach((s, i) => {
       void load(sentenceFile(story, i))
@@ -151,4 +153,9 @@ export function playSentence(story: Story, index: number): Promise<boolean> {
 /** One word of a story, tapped by the child. */
 export function playStoryWord(word: string): Promise<boolean> {
   return limited(play(storyWordFile(word), bare(word)))
+}
+
+/** A letter's name ("דָּלֶת"), in "Writing". */
+export function playLetter(letter: TraceLetter): Promise<boolean> {
+  return limited(play(letterFile(letter), letter.name))
 }

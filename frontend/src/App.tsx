@@ -5,6 +5,7 @@ import { ParentGate } from './components/ParentGate'
 import { Practice } from './components/Practice'
 import { ReadAloud } from './components/ReadAloud'
 import { StoryTime } from './components/StoryTime'
+import { Write } from './components/Write'
 import { FRIEND_PREFIX, nextStory } from './engine/stories'
 import type { Story } from './content/stories'
 import { Twins } from './components/Twins'
@@ -33,6 +34,7 @@ const WORLDS: { id: WorldId; title: string; sample: string }[] = [
   { id: 'blend', title: 'מְחַבְּרִים', sample: 'בָּ+נָה' },
   { id: 'read', title: 'קוֹרְאִים בְּקוֹל', sample: 'מָטוֹס' },
   { id: 'story', title: 'סִפּוּרִים', sample: 'בָּא.' },
+  { id: 'write', title: 'כּוֹתְבִים', sample: '✍️' },
 ]
 
 export default function App() {
@@ -105,7 +107,7 @@ export default function App() {
       setScreen({ name: 'play', world, story: nextStory(sessionsOf(loadSessions(), child?.id ?? null), FRIEND_PREFIX[current.id]) })
       return
     }
-    if (!token || !child || world === 'blend' || world === 'read') {
+    if (!token || !child || world === 'blend' || world === 'read' || world === 'write') {
       setScreen({ name: 'play', world })
       return
     }
@@ -230,8 +232,10 @@ export default function App() {
         <Blend key={run.current} onDone={finish('blend')} />
       ) : screen.world === 'read' ? (
         <ReadAloud key={run.current} onDone={finish('read')} />
-      ) : (
+      ) : screen.world === 'story' ? (
         <StoryTime key={run.current} story={screen.story!} onDone={finish('story')} />
+      ) : (
+        <Write key={run.current} onDone={finish('write')} />
       )
     page = (
       <>

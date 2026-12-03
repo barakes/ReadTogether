@@ -12,4 +12,6 @@ export const LINES = {
   readAloud: { file: 'line-read-aloud', text: 'קִרְאוּ אֶת הַמִּלָּה בְּקוֹל' },
   slowly: { file: 'line-slowly', text: 'בּוֹאוּ נִקְרָא לְאַט' },
   story: { file: 'line-story', text: 'בּוֹאוּ נִקְרָא סִפּוּר' },
+  trace: { file: 'line-trace', text: 'עִקְבוּ אַחֲרֵי הָאוֹת בָּאֶצְבַּע' },
+  tryAgain: { file: 'line-try-again', text: 'בּוֹאוּ נְנַסֶּה שׁוּב' },
 } as const

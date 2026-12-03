@@ -6,7 +6,7 @@ import { TEXT_SIZES, type TextSize } from '../engine/settings'
 import { type Child, type Summary, savedToken, summary } from '../engine/api'
 import type { ThemeId, WorldId } from '../themes/themes'
 
-const WORLD_NAMES: Record<WorldId, string> = { listen: 'שומעים ובוחרים', twins: 'תאומים', blend: 'מחברים', read: 'קוראים בקול', story: 'סיפורים' }
+const WORLD_NAMES: Record<WorldId, string> = { listen: 'שומעים ובוחרים', twins: 'תאומים', blend: 'מחברים', read: 'קוראים בקול', story: 'סיפורים', write: 'כותבים' }
 const DAY = 24 * 60 * 60 * 1000
 
 interface Props {
