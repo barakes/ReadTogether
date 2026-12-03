@@ -23,28 +23,49 @@ export interface Word {
   pair: string
   /** The letter that's left out, for the child to pick. */
   letter: string
+  /**
+   * What the voice is given instead of the text, when it says the text wrong.
+   * דֶּלֶת is spelled like the letter's name (דָּלֶת), so the voice reads "dalet"; with ט it can't be the letter.
+   */
+  say?: string
 }
 
 export const WORDS: Word[] = [
   { id: 'dag', text: 'דָּג', picture: '🐟', pair: 'dalet-resh', letter: 'ד' },
   { id: 'dov', text: 'דֹּב', picture: '🐻', pair: 'dalet-resh', letter: 'ד' },
+  { id: 'delet', text: 'דֶּלֶת', picture: '🚪', pair: 'dalet-resh', letter: 'ד', say: 'דֶּלֶט' },
+  { id: 'dvora', text: 'דְּבוֹרָה', picture: '🐝', pair: 'dalet-resh', letter: 'ד' },
   { id: 'regel', text: 'רֶגֶל', picture: '🦵', pair: 'dalet-resh', letter: 'ר' },
   { id: 'rakevet', text: 'רַכֶּבֶת', picture: '🚂', pair: 'dalet-resh', letter: 'ר' },
+  { id: 'robot', text: 'רוֹבּוֹט', picture: '🤖', pair: 'dalet-resh', letter: 'ר' },
+  { id: 'raketa', text: 'רָקֵטָה', picture: '🚀', pair: 'dalet-resh', letter: 'ר' },
 
   { id: 'har', text: 'הַר', picture: '⛰️', pair: 'he-het', letter: 'ה' },
   { id: 'banana', text: 'בָּנָנָה', picture: '🍌', pair: 'he-het', letter: 'ה' },
+  { id: 'matana', text: 'מַתָּנָה', picture: '🎁', pair: 'he-het', letter: 'ה' },
+  { id: 'glida', text: 'גְּלִידָה', picture: '🍦', pair: 'he-het', letter: 'ה' },
   { id: 'hatul', text: 'חָתוּל', picture: '🐱', pair: 'he-het', letter: 'ח' },
   { id: 'halav', text: 'חָלָב', picture: '🥛', pair: 'he-het', letter: 'ח' },
+  { id: 'hamaniya', text: 'חַמָּנִיָּה', picture: '🌻', pair: 'he-het', letter: 'ח' },
+  { id: 'tapuah', text: 'תַּפּוּחַ', picture: '🍎', pair: 'he-het', letter: 'ח' },
 
   { id: 'vered', text: 'וֶרֶד', picture: '🌹', pair: 'vav-nun', letter: 'ו' },
   { id: 'vafel', text: 'וָפֶל', picture: '🧇', pair: 'vav-nun', letter: 'ו' },
+  { id: 'sus', text: 'סוּס', picture: '🐴', pair: 'vav-nun', letter: 'ו' },
+  { id: 'shokolad', text: 'שׁוֹקוֹלָד', picture: '🍫', pair: 'vav-nun', letter: 'ו' },
   { id: 'balon', text: 'בָּלוֹן', picture: '🎈', pair: 'vav-nun', letter: 'ן' },
   { id: 'limon', text: 'לִימוֹן', picture: '🍋', pair: 'vav-nun', letter: 'ן' },
+  { id: 'shaon', text: 'שָׁעוֹן', picture: '⌚', pair: 'vav-nun', letter: 'ן' },
+  { id: 'iton', text: 'עִתּוֹן', picture: '📰', pair: 'vav-nun', letter: 'ן' },
 
   { id: 'bayit', text: 'בַּיִת', picture: '🏠', pair: 'bet-kaf', letter: 'ב' },
   { id: 'beitsa', text: 'בֵּיצָה', picture: '🥚', pair: 'bet-kaf', letter: 'ב' },
+  { id: 'barvaz', text: 'בַּרְוָז', picture: '🦆', pair: 'bet-kaf', letter: 'ב' },
+  { id: 'bakbuk', text: 'בַּקְבּוּק', picture: '🍼', pair: 'bet-kaf', letter: 'ב' },
   { id: 'kelev', text: 'כֶּלֶב', picture: '🐕', pair: 'bet-kaf', letter: 'כ' },
   { id: 'kochav', text: 'כּוֹכָב', picture: '⭐', pair: 'bet-kaf', letter: 'כ' },
+  { id: 'kadur', text: 'כַּדּוּר', picture: '⚽', pair: 'bet-kaf', letter: 'כ' },
+  { id: 'kova', text: 'כּוֹבַע', picture: '🎩', pair: 'bet-kaf', letter: 'כ' },
 ]
 
 /**

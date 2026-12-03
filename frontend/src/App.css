@@ -775,3 +775,46 @@ button {
 .back + main {
   padding-top: 64px;
 }
+
+/* --- Read aloud --- */
+
+.read-word {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-height: 160px;
+  align-content: center;
+}
+
+.read-picture {
+  font-size: 72px;
+  line-height: 1;
+  animation: pop 0.4s ease;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+.for-parent-panel {
+  margin-top: auto;
+  width: min(460px, 100%);
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px dashed var(--border);
+  background: var(--surface);
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.for-parent-title {
+  margin: 0;
+  font-size: 16px;
+  color: var(--muted);
+  text-align: center;
+  min-height: 2.6em;
+}

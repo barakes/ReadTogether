@@ -3,6 +3,7 @@ import { Blend } from './components/Blend'
 import { ParentArea } from './components/ParentArea'
 import { ParentGate } from './components/ParentGate'
 import { Practice } from './components/Practice'
+import { ReadAloud } from './components/ReadAloud'
 import { Twins } from './components/Twins'
 import { type Child, children as listChildren, plan, saveChildId, savedChildId, savedToken, sendPractices } from './engine/api'
 import type { Weights } from './engine/plan'
@@ -26,6 +27,7 @@ const WORLDS: { id: WorldId; title: string; sample: string }[] = [
   { id: 'listen', title: 'שׁוֹמְעִים וּבוֹחֲרִים', sample: 'בָּ בִּ' },
   { id: 'twins', title: 'תְּאוֹמִים', sample: 'ד ר' },
   { id: 'blend', title: 'מְחַבְּרִים', sample: 'בָּ+נָה' },
+  { id: 'read', title: 'קוֹרְאִים בְּקוֹל', sample: 'מָטוֹס' },
 ]
 
 export default function App() {
@@ -93,7 +95,7 @@ export default function App() {
     prepareSounds()
     const mine = ++run.current
     const token = savedToken()
-    if (!token || !child || world === 'blend') {
+    if (!token || !child || world === 'blend' || world === 'read') {
       setScreen({ name: 'play', world })
       return
     }
@@ -195,8 +197,10 @@ export default function App() {
         <Practice key={run.current} onDone={finish('listen')} weights={screen.weights} />
       ) : screen.world === 'twins' ? (
         <Twins key={run.current} onDone={finish('twins')} weights={screen.weights} />
-      ) : (
+      ) : screen.world === 'blend' ? (
         <Blend key={run.current} onDone={finish('blend')} />
+      ) : (
+        <ReadAloud key={run.current} onDone={finish('read')} />
       )
     page = (
       <>

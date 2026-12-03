@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PAIRS } from '../content/twins'
 import { SYLLABLES } from '../content/syllables'
-import { seeded, makeSession } from './listenAndPick'
+import { LISTEN_ROUNDS, seeded, makeSession } from './listenAndPick'
 import { share, UNKNOWN_WEIGHT, weightOf } from './plan'
 import { makeTwinSession } from './twins'
 
@@ -46,15 +46,24 @@ describe('listen and pick with a plan', () => {
   it('the hard vowel gets more rounds, the other at least 3', () => {
     for (let seed = 1; seed < 30; seed++) {
       const session = makeSession(SYLLABLES, seeded(seed), { 'vowel:hiriq': 1.0, 'vowel:kamatz': 0.2 })
-      expect(session).toHaveLength(SYLLABLES.length)
+      expect(session).toHaveLength(LISTEN_ROUNDS)
       const hiriq = session.filter((r) => r.target.vowel === 'hiriq').length
-      expect(hiriq).toBeGreaterThan(SYLLABLES.length / 2)
+      expect(hiriq).toBeGreaterThan(LISTEN_ROUNDS / 2)
       expect(session.length - hiriq).toBeGreaterThanOrEqual(3)
     }
   })
 
-  it('without a plan, every syllable once', () => {
-    const session = makeSession(SYLLABLES, seeded(5))
-    expect(session.map((r) => r.target.id).sort()).toEqual(SYLLABLES.map((s) => s.id).sort())
+  it('without a plan, 10 different syllables, 5 of each vowel', () => {
+    for (let seed = 1; seed < 30; seed++) {
+      const session = makeSession(SYLLABLES, seeded(seed))
+      expect(session).toHaveLength(LISTEN_ROUNDS)
+      expect(new Set(session.map((r) => r.target.id)).size).toBe(LISTEN_ROUNDS)
+      expect(session.filter((r) => r.target.vowel === 'kamatz')).toHaveLength(5)
+    }
+  })
+
+  it('practices differ from each other', () => {
+    const ids = (seed: number) => makeSession(SYLLABLES, seeded(seed)).map((r) => r.target.id).sort().join()
+    expect(ids(1)).not.toBe(ids(2))
   })
 })

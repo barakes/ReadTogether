@@ -33,18 +33,19 @@ export function makeRound(target: Syllable, all: Syllable[], random: Random): Ro
   return { target, options: shuffle(options, random) }
 }
 
+/** How many rounds a practice has (there are more syllables than that, so practices differ). */
+export const LISTEN_ROUNDS = 10
+
 /** How few rounds each vowel gets, however well it's known. */
 export const MIN_PER_VOWEL = 3
 
 /**
- * A practice of as many rounds as there are syllables. Without a plan: every syllable once, in a random order.
- * With a plan: the rounds are split between the vowels by their weights (at least 3 each); within a vowel,
- * every syllable comes before any comes again.
+ * A practice of 10 rounds, split between the vowels: evenly without a plan, by their weights with one
+ * (at least 3 each). Within a vowel, every syllable comes before any comes again, in a random order.
  */
 export function makeSession(all: Syllable[], random: Random, weights?: Weights): Round[] {
-  if (!weights) return shuffle(all, random).map((target) => makeRound(target, all, random))
   const vowels = [...new Set(all.map((s) => s.vowel))] as Vowel[]
-  const counts = share(all.length, vowels.map((v) => `vowel:${v}`), weights, MIN_PER_VOWEL)
+  const counts = share(LISTEN_ROUNDS, vowels.map((v) => `vowel:${v}`), weights ?? {}, MIN_PER_VOWEL)
   const targets: Syllable[] = []
   for (const v of vowels) {
     const own = all.filter((s) => s.vowel === v)

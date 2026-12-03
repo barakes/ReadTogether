@@ -9,4 +9,6 @@ export const LINES = {
   missing: { file: 'line-missing', text: 'אֵיזוֹ אוֹת חֲסֵרָה?' },
   inOrder: { file: 'line-in-order', text: 'לִחְצוּ עַל הַחֲלָקִים, אֶחָד אַחֲרֵי הַשֵּׁנִי' },
   whichPicture: { file: 'line-which-picture', text: 'מָה שָׁמַעְנוּ? בַּחֲרוּ תְּמוּנָה' },
+  readAloud: { file: 'line-read-aloud', text: 'קִרְאוּ אֶת הַמִּלָּה בְּקוֹל' },
+  slowly: { file: 'line-slowly', text: 'בּוֹאוּ נִקְרָא לְאַט' },
 } as const

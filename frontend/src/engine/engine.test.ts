@@ -40,8 +40,9 @@ describe('a round', () => {
 })
 
 describe('a practice', () => {
-  it('asks about every syllable once', () => {
+  it('asks 10 syllables, none twice', () => {
     const session = makeSession(SYLLABLES, seeded(42))
-    expect(session.map((r) => r.target.id).sort()).toEqual(SYLLABLES.map((s) => s.id).sort())
+    expect(session).toHaveLength(10)
+    expect(new Set(session.map((r) => r.target.id)).size).toBe(10)
   })
 })

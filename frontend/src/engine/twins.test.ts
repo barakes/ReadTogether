@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { BLEND_WORDS } from '../content/blend'
 import { PAIRS, WORDS, blankIndex, letters } from '../content/twins'
 import { seeded } from './listenAndPick'
 import { makeTwinSession } from './twins'
@@ -19,6 +20,18 @@ describe('the words', () => {
 
   it('the letter left out is the one the word asks about', () => {
     for (const w of WORDS) expect(letters(w.text)[blankIndex(w)][0]).toBe(w.letter)
+  })
+
+  it('every letter has four words, each with its own picture', () => {
+    for (const p of PAIRS) for (const l of p.letters) expect(WORDS.filter((w) => w.letter === l), l).toHaveLength(4)
+    expect(new Set(WORDS.map((w) => w.picture)).size).toBe(WORDS.length)
+  })
+
+  it('a word used in two worlds is the same word in both (they share one audio file)', () => {
+    for (const w of WORDS) {
+      const other = BLEND_WORDS.find((b) => b.id === w.id)
+      if (other) expect(other.text, w.id).toBe(w.text)
+    }
   })
 
   it('the missing letter is found in the right place', () => {

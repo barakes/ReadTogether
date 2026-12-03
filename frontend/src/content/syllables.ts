@@ -1,4 +1,4 @@
-// The first syllables: five letters, each with kamatz (a) and hiriq (i).
+// The first syllables: ten letters, each with kamatz (a) and hiriq (i).
 // These two vowels sound very different, so they're a good start; more vowels come later.
 
 export type Vowel = 'kamatz' | 'hiriq'
@@ -41,4 +41,14 @@ export const SYLLABLES: Syllable[] = [
   make('shi', 'ש', SHIN_DOT, 'hiriq', 'שִׁי'),
   make('ra', 'ר', '', 'kamatz', 'רָה'),
   make('ri', 'ר', '', 'hiriq', 'רִי'),
+  make('na', 'נ', '', 'kamatz', 'נָה'),
+  make('ni', 'נ', '', 'hiriq', 'נִי'),
+  make('sa', 'ס', '', 'kamatz', 'סָה'),
+  make('si', 'ס', '', 'hiriq', 'סִי'),
+  make('ta', 'ת', DAGESH, 'kamatz', 'תָּה'),
+  make('ti', 'ת', DAGESH, 'hiriq', 'תִּי'),
+  make('da', 'ד', DAGESH, 'kamatz', 'דָּה'),
+  make('di', 'ד', DAGESH, 'hiriq', 'דִּי'),
+  make('pa', 'פ', DAGESH, 'kamatz', 'פָּה'),
+  make('pi', 'פ', DAGESH, 'hiriq', 'פִּי'),
 ]

@@ -30,7 +30,7 @@ describe('what was practised', () => {
   })
 
   it('practices per world', () => {
-    expect(practicesBy(sessions, WEEK_AGO)).toEqual({ listen: 1, twins: 2, blend: 0 })
+    expect(practicesBy(sessions, WEEK_AGO)).toEqual({ listen: 1, twins: 2, blend: 0, read: 0 })
   })
 })
 

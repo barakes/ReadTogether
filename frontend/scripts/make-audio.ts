@@ -28,7 +28,7 @@ const only = args.filter((a) => !a.startsWith('--'))
 const items = [
   ...SYLLABLES.map((s) => ({ file: s.id, text: s.say })),
   ...Object.values(LINES).map((l) => ({ file: l.file, text: l.text })),
-  ...WORDS.map((w) => ({ file: `w-${w.id}`, text: w.text })),
+  ...WORDS.map((w) => ({ file: `w-${w.id}`, text: w.say ?? w.text })),
   ...BLEND_WORDS.map((w) => ({ file: `w-${w.id}`, text: w.text })),
   ...BLEND_WORDS.flatMap((w) => w.parts.map((p, i) => ({ file: partFile(w, i), text: p.say }))),
 ]

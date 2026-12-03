@@ -6,6 +6,6 @@ describe('the worlds to choose', () => {
     expect(THEMES.map((t) => t.id)).toEqual(['animals', 'sport', 'space'])
     const all = THEMES.flatMap((t) => Object.values(t.stickers))
     expect(new Set(all).size).toBe(all.length)
-    for (const t of THEMES) expect(Object.keys(t.stickers).sort()).toEqual(['blend', 'listen', 'twins'])
+    for (const t of THEMES) expect(Object.keys(t.stickers).sort()).toEqual(['blend', 'listen', 'read', 'twins'])
   })
 })

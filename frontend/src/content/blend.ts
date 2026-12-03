@@ -32,6 +32,18 @@ export const BLEND_WORDS: BlendWord[] = [
   { id: 'uga', text: 'עוּגָה', picture: '🎂', parts: [p('עוּ'), p('גָה')] },
   { id: 'sira', text: 'סִירָה', picture: '⛵', parts: [p('סִי'), p('רָה')] },
   { id: 'gezer', text: 'גֶּזֶר', picture: '🥕', parts: [p('גֶּ', 'גֶּה'), p('זֶר')] },
+  { id: 'tapuz', text: 'תַּפּוּז', picture: '🍊', parts: [p('תַּ', 'תָּה'), p('פּוּז')] },
+  { id: 'marak', text: 'מָרָק', picture: '🍲', parts: [p('מָ', 'מָה'), p('רָק')] },
+  { id: 'halav', text: 'חָלָב', picture: '🥛', parts: [p('חָ', 'חָה'), p('לָב')] },
+  { id: 'kise', text: 'כִּסֵּא', picture: '🪑', parts: [p('כִּ', 'כִּי'), p('סֵּא')] },
+  { id: 'matos', text: 'מָטוֹס', picture: '✈️', parts: [p('מָ', 'מָה'), p('טוֹס')] },
+  { id: 'nahash', text: 'נָחָשׁ', picture: '🐍', parts: [p('נָ', 'נָה'), p('חָשׁ')] },
+  { id: 'pitsa', text: 'פִּיצָה', picture: '🍕', parts: [p('פִּי'), p('צָה')] },
+  { id: 'tiras', text: 'תִּירָס', picture: '🌽', parts: [p('תִּי'), p('רָס')] },
+  { id: 'anan', text: 'עָנָן', picture: '☁️', parts: [p('עָ', 'עָה'), p('נָן')] },
+  { id: 'ananas', text: 'אֲנָנָס', picture: '🍍', parts: [p('אֲ', 'אָה'), p('נָ', 'נָה'), p('נָס')] },
+  { id: 'gitara', text: 'גִּיטָרָה', picture: '🎸', parts: [p('גִּי'), p('טָ', 'טָה'), p('רָה')] },
+  { id: 'matana', text: 'מַתָּנָה', picture: '🎁', parts: [p('מַ', 'מָה'), p('תָּ', 'תָּה'), p('נָה')] },
 ]
 
 /** The audio file of one card: public/audio/s-<word>-<n>.mp3 */

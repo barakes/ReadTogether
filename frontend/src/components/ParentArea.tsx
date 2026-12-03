@@ -6,7 +6,7 @@ import { TEXT_SIZES, type TextSize } from '../engine/settings'
 import type { Child } from '../engine/api'
 import type { ThemeId, WorldId } from '../themes/themes'
 
-const WORLD_NAMES: Record<WorldId, string> = { listen: 'שומעים ובוחרים', twins: 'תאומים', blend: 'מחברים' }
+const WORLD_NAMES: Record<WorldId, string> = { listen: 'שומעים ובוחרים', twins: 'תאומים', blend: 'מחברים', read: 'קוראים בקול' }
 const DAY = 24 * 60 * 60 * 1000
 
 interface Props {
@@ -29,7 +29,7 @@ export function ParentArea({ theme, onPickChild, onChildren, textSize, onTextSiz
   const stats = skillStats(sessions, weekAgo)
   const hard = stillHard(stats)
   const byWorld = practicesBy(sessions, weekAgo)
-  const total = byWorld.listen + byWorld.twins + byWorld.blend
+  const total = byWorld.listen + byWorld.twins + byWorld.blend + byWorld.read
 
   return (
     <main className="parent">

@@ -124,8 +124,8 @@ export function playSyllable(syllable: Syllable): Promise<boolean> {
 }
 
 /** A word of any world: its file is public/audio/w-<id>.mp3 */
-export function playWord(word: { id: string; text: string }): Promise<boolean> {
-  return limited(play(`w-${word.id}`, word.text))
+export function playWord(word: { id: string; text: string; say?: string }): Promise<boolean> {
+  return limited(play(`w-${word.id}`, word.say ?? word.text))
 }
 
 /** One syllable card of a word in "Blend". */
