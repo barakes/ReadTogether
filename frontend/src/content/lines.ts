@@ -18,5 +18,5 @@ export const LINES = {
   order: { file: 'line-order', text: 'סַדְּרוּ אֶת הַסִּפּוּר' },
   tell: { file: 'line-tell', text: 'עַכְשָׁו סַפְּרוּ אֶת הַסִּפּוּר' },
   title: { file: 'line-title', text: 'אֵיזוֹ כּוֹתֶרֶת מַתְאִימָה?' },
-  match: { file: 'line-match', text: 'חַבְּרוּ בְּקַו אֶת מָה שֶׁהוֹלֵךְ יַחַד' },
+  match: { file: 'line-match', text: 'חַבְּרוּ אֶת מָה שֶׁהוֹלֵךְ יַחַד' },
 } as const

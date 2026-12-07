@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="io.github.barakes.readtogether.limits.AttemptLimiterTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-07T08:06:20.667Z" hostname="BARAK" time="0.006">
+<testsuite name="io.github.barakes.readtogether.limits.AttemptLimiterTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-07T09:00:04.830Z" hostname="BARAK" time="0.007">
   <properties/>
   <testcase name="blocksAfterTheMaximum()" classname="io.github.barakes.readtogether.limits.AttemptLimiterTest" time="0.001"/>
   <testcase name="eachAddressCountsSeparately()" classname="io.github.barakes.readtogether.limits.AttemptLimiterTest" time="0.001"/>
-  <testcase name="forgettingOldAddressesKeepsTheMapSmall()" classname="io.github.barakes.readtogether.limits.AttemptLimiterTest" time="0.001"/>
+  <testcase name="forgettingOldAddressesKeepsTheMapSmall()" classname="io.github.barakes.readtogether.limits.AttemptLimiterTest" time="0.0"/>
   <testcase name="oldAttemptsStopCounting()" classname="io.github.barakes.readtogether.limits.AttemptLimiterTest" time="0.0"/>
-  <testcase name="theWindowSlides()" classname="io.github.barakes.readtogether.limits.AttemptLimiterTest" time="0.001"/>
+  <testcase name="theWindowSlides()" classname="io.github.barakes.readtogether.limits.AttemptLimiterTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -20,10 +20,10 @@ Nine short "worlds" in three groups. Each takes a few minutes and ends with a st
 
 | Group | World | What it practises |
 |---|---|---|
-| **Reading** | Listen and pick | Hear a syllable, pick it out of three: always including the same letter with the other vowel, so the child listens to the vowel |
+| **Reading** | Listen and pick | Hear a syllable, pick it out of three: always including the same letter with the other vowel, so the child listens to the vowel. Higher levels: every vowel (four cards), then letters that sound alike (ב/פ, ד/ת, ג/ק, ז/ס) |
 | | Twins | A word with a missing letter; pick it among letters that **look** alike (ד/ר/ך, ה/ח/ת, ו/ן/ז/י, ב/כ/פ) |
-| | Blend | Syllable cards that slide together into a word, then its picture |
-| | Read aloud | The child reads a word; the parent marks it. Stuck? It splits into syllables, then is heard whole |
+| | Blend | Syllable cards that slide together into a word, then its picture. Higher levels: the word isn't said, the child joins it alone; then words of up to four syllables, with shva |
+| | Read aloud | The child reads a word; the parent marks it. Stuck? It splits into syllables, then is heard whole. Higher levels: long words, short sentences (help word by word), no niqqud (the help brings it back) |
 | | Stories | Short stories about the child's friend, sentence by sentence; words become tappable when help is needed |
 | **Writing** | Writing | Trace a letter with a finger → only its dashed outline → from memory, anywhere on the board |
 | | Spelling detectives | Letters that **sound** alike (א/ה/ע, ח/כ, כּ/ק, ט/ת, ב/ו, ס/שׂ): hearing the word doesn't help, the child has to know it |
@@ -110,7 +110,7 @@ flowchart LR
 
 ## Tests
 
-- **Frontend (Vitest, 84 tests):** the session builders, mastery-weighted sharing, levels, the tracing checker
+- **Frontend (Vitest, 100 tests):** the session builders, mastery-weighted sharing, levels, the tracing checker
   (colouring in or a reversed shape doesn't pass), that every word is pointed and that its plain spelling lines up
   letter by letter, the outbox.
 - **Backend (JUnit 5 + Testcontainers, 30 tests):** the whole API against a real PostgreSQL, the mastery

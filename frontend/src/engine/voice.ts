@@ -1,6 +1,7 @@
 import { LINES } from '../content/lines'
-import { SYLLABLES, type Syllable } from '../content/syllables'
-import { BLEND_WORDS, type BlendWord, partFile } from '../content/blend'
+import { EVERY_SYLLABLE, type Syllable } from '../content/syllables'
+import { BLEND_WORDS, LONG_WORDS, type BlendWord, partFile } from '../content/blend'
+import { READ_SENTENCES } from '../content/sentences'
 import { WORDS } from '../content/twins'
 import { SPELL_WORDS } from '../content/spelling'
 import { TRACE_LETTERS, type TraceLetter, letterFile } from '../content/writing'
@@ -45,16 +46,16 @@ function load(file: string): Promise<AudioBuffer | null> {
  */
 export function prepareSounds(): void {
   void audio().resume()
-  for (const s of SYLLABLES) void load(s.id)
+  for (const s of EVERY_SYLLABLE) void load(s.id)
   for (const line of Object.values(LINES)) void load(line.file)
   for (const w of WORDS) void load(`w-${w.id}`)
-  for (const w of BLEND_WORDS) {
+  for (const w of [...BLEND_WORDS, ...LONG_WORDS]) {
     void load(`w-${w.id}`)
     w.parts.forEach((_, i) => void load(partFile(w, i)))
   }
   for (const l of TRACE_LETTERS) void load(letterFile(l))
   for (const w of SPELL_WORDS) void load(`w-${w.id}`)
-  for (const story of STORIES)
+  for (const story of [...STORIES, READ_SENTENCES])
     story.sentences.forEach((s, i) => {
       void load(sentenceFile(story, i))
       for (const w of wordsOf(s)) void load(storyWordFile(w))
@@ -141,6 +142,11 @@ export function playWord(word: { id: string; text: string; say?: string }): Prom
 /** One syllable card of a word in "Blend". */
 export function playPart(word: BlendWord, index: number): Promise<boolean> {
   return limited(play(partFile(word, index), word.parts[index].say))
+}
+
+/** Any sound by its file, with what the browser's voice says if the file isn't there. */
+export function playSound(sound: { file: string; say: string }): Promise<boolean> {
+  return limited(play(sound.file, sound.say))
 }
 
 export function say(line: keyof typeof LINES): Promise<boolean> {

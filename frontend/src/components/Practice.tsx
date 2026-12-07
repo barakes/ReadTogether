@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { SYLLABLES, type Syllable } from '../content/syllables'
-import { makeSession } from '../engine/listenAndPick'
+import { listenSkill, makeSession } from '../engine/listenAndPick'
 import { playSyllable, say } from '../engine/voice'
 import { Helper } from '../themes/Helper'
 import type { Weights } from '../engine/plan'
@@ -11,8 +11,8 @@ import type { Mood } from '../themes/Owl'
  * "Listen and pick": hear a syllable, tap its card. A wrong card fades and the syllable plays again;
  * there's no "wrong!" and nothing is lost. The right card: the owl cheers, and on to the next.
  */
-export function Practice({ onDone, weights }: { onDone: (answers: Answer[]) => void; weights?: Weights }) {
-  const rounds = useMemo(() => makeSession(SYLLABLES, Math.random, weights), [weights])
+export function Practice({ onDone, weights, level = 1 }: { onDone: (answers: Answer[]) => void; weights?: Weights; level?: number }) {
+  const rounds = useMemo(() => makeSession(SYLLABLES, Math.random, weights, level), [weights, level])
   const [index, setIndex] = useState(0)
   const [faded, setFaded] = useState<string[]>([])
   const [tries, setTries] = useState(0)
@@ -48,7 +48,7 @@ export function Practice({ onDone, weights }: { onDone: (answers: Answer[]) => v
       return
     }
     setMood('cheering')
-    const all = [...answers, { itemId: card.id, skill: `vowel:${card.vowel}`, tries: triesNow }]
+    const all = [...answers, { itemId: card.id, skill: listenSkill(card, level), tries: triesNow }]
     setAnswers(all)
     // On to the next only after "well done!" is heard to its end.
     say('yes').then(() =>
@@ -68,7 +68,7 @@ export function Practice({ onDone, weights }: { onDone: (answers: Answer[]) => v
       <button type="button" className="listen" onClick={() => playSyllable(round.target)} aria-label="לשמוע שוב">
         <span aria-hidden="true">🔊</span>
       </button>
-      <div className="cards">
+      <div className={round.options.length > 3 ? 'cards four' : 'cards'}>
         {round.options.map((card) => (
           <button
             key={card.id}

@@ -56,7 +56,8 @@ export const WORLDS: World[] = [
     sample: 'בָּ בִּ',
     group: 'read',
     usesPlan: true,
-    play: (p) => <Practice onDone={p.onDone} weights={p.weights} />,
+    levels: ['קמץ או חיריק', 'כל התנועות, ארבעה קלפים', 'אותיות שנשמעות דומה (ב/פ, ד/ת, ג/ק, ז/ס)'],
+    play: (p) => <Practice onDone={p.onDone} weights={p.weights} level={p.level} />,
   },
   {
     id: 'twins',
@@ -74,7 +75,8 @@ export const WORLDS: World[] = [
     parentName: 'מחברים',
     sample: 'בָּ+נָה',
     group: 'read',
-    play: (p) => <Blend onDone={p.onDone} />,
+    levels: ['שומעים את ההברות ואת המילה', 'שומעים רק את ההברות, ומחברים לבד', 'מילים ארוכות, עם שווא'],
+    play: (p) => <Blend onDone={p.onDone} level={p.level} />,
   },
   {
     id: 'read',
@@ -82,7 +84,8 @@ export const WORLDS: World[] = [
     parentName: 'קוראים בקול',
     sample: 'מָטוֹס',
     group: 'read',
-    play: (p) => <ReadAloud onDone={p.onDone} />,
+    levels: ['מילים של שתיים־שלוש הברות', 'מילים ארוכות, עם שווא', 'משפטים קצרים', 'בלי ניקוד, כמו בספרים של כיתה ג׳'],
+    play: (p) => <ReadAloud onDone={p.onDone} level={p.level} />,
   },
   {
     id: 'story',

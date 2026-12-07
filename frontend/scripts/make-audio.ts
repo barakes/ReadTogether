@@ -10,8 +10,9 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { LINES } from '../src/content/lines.ts'
-import { SYLLABLES } from '../src/content/syllables.ts'
-import { BLEND_WORDS, partFile } from '../src/content/blend.ts'
+import { EVERY_SYLLABLE } from '../src/content/syllables.ts'
+import { BLEND_WORDS, LONG_WORDS, partFile } from '../src/content/blend.ts'
+import { READ_SENTENCES } from '../src/content/sentences.ts'
 import { WORDS } from '../src/content/twins.ts'
 import { TRACE_LETTERS, letterFile } from '../src/content/writing.ts'
 import { SPELL_WORDS } from '../src/content/spelling.ts'
@@ -29,18 +30,19 @@ const only = args.filter((a) => !a.startsWith('--'))
 // What to say, and the file it goes to. A syllable is said with its vowel letter (מָה, not מָ):
 // voices say an open syllable more exactly that way.
 const items = [
-  ...SYLLABLES.map((s) => ({ file: s.id, text: s.say })),
+  ...EVERY_SYLLABLE.map((s) => ({ file: s.id, text: s.say })),
   ...Object.values(LINES).map((l) => ({ file: l.file, text: l.text })),
   ...WORDS.map((w) => ({ file: `w-${w.id}`, text: w.say ?? w.text })),
-  ...BLEND_WORDS.map((w) => ({ file: `w-${w.id}`, text: w.say ?? w.text })),
-  ...BLEND_WORDS.flatMap((w) => w.parts.map((p, i) => ({ file: partFile(w, i), text: p.say }))),
+  ...[...BLEND_WORDS, ...LONG_WORDS].map((w) => ({ file: `w-${w.id}`, text: w.say ?? w.text })),
+  ...[...BLEND_WORDS, ...LONG_WORDS].flatMap((w) => w.parts.map((p, i) => ({ file: partFile(w, i), text: p.say }))),
   // Spelling detectives: each word (those also in other worlds are made once).
   ...SPELL_WORDS.map((w) => ({ file: `w-${w.id}`, text: w.say ?? w.text })),
   // Writing: each letter's name.
   ...TRACE_LETTERS.map((l) => ({ file: letterFile(l), text: l.name })),
   // Stories: every sentence whole, and every word alone (for tapping), each word once.
-  ...STORIES.flatMap((story) => story.sentences.map((s, i) => ({ file: sentenceFile(story, i), text: spokenSentence(s) }))),
-  ...STORIES.flatMap((story) => story.sentences.flatMap((s) => wordsOf(s).map((w) => ({ file: storyWordFile(w), text: spokenWord(w) })))),
+  // Read aloud's sentences are kept as one more story.
+  ...[...STORIES, READ_SENTENCES].flatMap((story) => story.sentences.map((s, i) => ({ file: sentenceFile(story, i), text: spokenSentence(s) }))),
+  ...[...STORIES, READ_SENTENCES].flatMap((story) => story.sentences.flatMap((s) => wordsOf(s).map((w) => ({ file: storyWordFile(w), text: spokenWord(w) })))),
 ]
   // A word in two worlds (banana, limon) has one file.
   .filter((item, i, all) => all.findIndex((other) => other.file === item.file) === i).filter((i) => only.length === 0 || only.includes(i.file))

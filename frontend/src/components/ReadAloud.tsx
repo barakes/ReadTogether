@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { MAX_TRIES, makeReadSession, readSkill } from '../engine/readAloud'
-import { playPart, playWord, say } from '../engine/voice'
+import { MAX_TRIES, makeReadItems } from '../engine/readAloud'
+import { playSound, say } from '../engine/voice'
 import { Helper } from '../themes/Helper'
 import type { Answer } from '../engine/progress'
 import type { Mood } from '../themes/Owl'
@@ -10,12 +10,14 @@ type Stage = 'reading' | 'slow' | 'heard' | 'solved'
 /**
  * "Read aloud": the child reads the word, the parent beside them taps "read it right" or "again".
  * No microphone and nothing recorded: the parent is the judge.
- * Again once: the word splits into its syllables, and each is heard in turn, so the child reads along.
+ * Again once: the word splits into its syllables (a sentence into its words), each heard in turn, so the child
+ * reads along; a word shown without niqqud gets its niqqud back.
  * Again twice: the whole word is heard, and the child says it after the voice.
  * A third time, or right: the picture shows, the word is heard, and on to the next.
  */
-export function ReadAloud({ onDone }: { onDone: (answers: Answer[]) => void }) {
-  const words = useMemo(() => makeReadSession(Math.random), [])
+export function ReadAloud({ onDone, level = 1 }: { onDone: (answers: Answer[]) => void; level?: number }) {
+  const words = useMemo(() => makeReadItems(Math.random, level), [level])
+  const sentences = level === 3
   const [index, setIndex] = useState(0)
   const [tries, setTries] = useState(0)
   const [stage, setStage] = useState<Stage>('reading')
@@ -32,22 +34,22 @@ export function ReadAloud({ onDone }: { onDone: (answers: Answer[]) => void }) {
 
   async function syllableBySyllable() {
     if (!(await say('slowly'))) return
-    for (let i = 0; i < word.parts.length; i++) {
-      if (!(await playPart(word, i))) return
+    for (const piece of word.pieces) {
+      if (!(await playSound(piece.sound))) return
     }
   }
 
   function finish(triesNow: number, right: boolean) {
     setStage('solved')
     setWasRight(right)
-    const all = [...answers, { itemId: word.id, skill: readSkill(word), tries: right ? triesNow : MAX_TRIES }]
+    const all = [...answers, { itemId: word.id, skill: word.skill, tries: right ? triesNow : MAX_TRIES }]
     setAnswers(all)
     const next = () =>
       setTimeout(() => {
         if (index + 1 < words.length) setIndex(index + 1)
         else onDone(all)
       }, 400)
-    playWord(word).then((whole) => {
+    playSound(word.whole).then((whole) => {
       if (whole && right) say('yes').then(next)
       else next()
     })
@@ -66,7 +68,7 @@ export function ReadAloud({ onDone }: { onDone: (answers: Answer[]) => void }) {
       void syllableBySyllable()
     } else {
       setStage('heard')
-      void playWord(word)
+      void playSound(word.whole)
     }
   }
 
@@ -80,24 +82,29 @@ export function ReadAloud({ onDone }: { onDone: (answers: Answer[]) => void }) {
       <div className="read-word" aria-live="polite">
         {stage === 'solved' && <div className="read-picture" aria-hidden="true">{word.picture}</div>}
         {stage === 'slow' ? (
-          <div className="parts">
-            {word.parts.map((p, i) => (
-              <button key={i} type="button" className="part" onClick={() => playPart(word, i)} aria-label={p.text}>
+          <div className={sentences ? 'parts many sentence-parts' : word.pieces.length > 3 ? 'parts many' : 'parts'}>
+            {word.pieces.map((p, i) => (
+              <button key={i} type="button" className="part" onClick={() => playSound(p.sound)} aria-label={p.text}>
                 {p.text}
               </button>
             ))}
           </div>
         ) : (
-          <p className="word">{word.text}</p>
+          <p className={sentences ? 'word sentence' : 'word'}>{word.shown}</p>
         )}
       </div>
 
       <section className="for-parent-panel" aria-label="להורה">
         <p className="for-parent-title">
           {stage === 'reading' && 'להורה: הקשיבו לקריאה, וסמנו.'}
-          {stage === 'slow' && 'עכשיו בהברות. בקשו מהילד לקרוא כל הברה, ואז את כל המילה.'}
-          {stage === 'heard' && 'שמעתם את המילה. בקשו מהילד לקרוא אותה שוב בעצמו.'}
-          {stage === 'solved' && (wasRight ? 'יופי! ממשיכים.' : 'זה בסדר. נחזור למילה הזאת בפעם אחרת.')}
+          {stage === 'slow' &&
+            (sentences
+              ? 'עכשיו מילה אחר מילה. בקשו מהילד לקרוא כל מילה, ואז את כל המשפט.'
+              : level >= 4
+                ? 'עכשיו עם ניקוד ובהברות. בקשו מהילד לקרוא כל הברה, ואז את כל המילה.'
+                : 'עכשיו בהברות. בקשו מהילד לקרוא כל הברה, ואז את כל המילה.')}
+          {stage === 'heard' && (sentences ? 'שמעתם את המשפט. בקשו מהילד לקרוא אותו שוב בעצמו.' : 'שמעתם את המילה. בקשו מהילד לקרוא אותה שוב בעצמו.')}
+          {stage === 'solved' && (wasRight ? 'יופי! ממשיכים.' : sentences ? 'זה בסדר. נחזור למשפט הזה בפעם אחרת.' : 'זה בסדר. נחזור למילה הזאת בפעם אחרת.')}
         </p>
         <div className="row">
           <button type="button" className="big small mark-right" disabled={stage === 'solved'} onClick={() => mark(true)}>

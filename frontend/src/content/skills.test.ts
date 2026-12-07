@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BLEND_WORDS } from './blend'
 import { SKILLS } from './skills'
-import { SYLLABLES } from './syllables'
+import { ALL_VOWELS, SOUND_PAIRS } from './syllables'
 import { WORDS } from './twins'
 import { TRACE_LETTERS } from './writing'
 import { GROUPS } from './spelling'
@@ -9,7 +9,8 @@ import { GROUPS } from './spelling'
 describe('skills', () => {
   it('every skill an exercise reports has a name and a tip for the parent', () => {
     const reported = [
-      ...SYLLABLES.map((s) => `vowel:${s.vowel}`),
+      ...ALL_VOWELS.map((s) => `vowel:${s.vowel}`),
+      ...SOUND_PAIRS.map((p) => `sound:${p.id}`),
       ...WORDS.map((w) => `pair:${w.pair}`),
       ...BLEND_WORDS.map((w) => `blend:${w.parts.length}`),
       ...BLEND_WORDS.map((w) => `read:${w.parts.length}`),

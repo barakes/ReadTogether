@@ -1,7 +1,8 @@
-import type { Syllable, Vowel } from '../content/syllables'
+import { ALL_VOWELS, SOUND_ALIKE, pairOf, type Syllable } from '../content/syllables'
 import { share, type Weights } from './plan'
 
-// "Listen and pick": the child hears a syllable and picks it from three cards.
+// "Listen and pick": the child hears a syllable and picks it from the cards.
+// Level 1: kamatz or hiriq, three cards. Level 2: every vowel, four cards. Level 3: letters that sound alike.
 
 export interface Round {
   target: Syllable
@@ -36,26 +37,60 @@ export function makeRound(target: Syllable, all: Syllable[], random: Random): Ro
 /** How many rounds a practice has (there are more syllables than that, so practices differ). */
 export const LISTEN_ROUNDS = 10
 
-/** How few rounds each vowel gets, however well it's known. */
+/** How few rounds each vowel gets, however well it's known (level 1). */
 export const MIN_PER_VOWEL = 3
 
+/** How few rounds each skill gets at levels 2 and 3, where there are more skills to share the rounds. */
+export const MIN_PER_SKILL = 2
+
 /**
- * A practice of 10 rounds, split between the vowels: evenly without a plan, by their weights with one
- * (at least 3 each). Within a vowel, every syllable comes before any comes again, in a random order.
+ * Level 2's four cards: the syllable heard, the same letter with two other vowels, and another letter
+ * with the same vowel (so neither the letter nor the vowel alone is enough).
  */
-export function makeSession(all: Syllable[], random: Random, weights?: Weights): Round[] {
-  const vowels = [...new Set(all.map((s) => s.vowel))] as Vowel[]
-  const counts = share(LISTEN_ROUNDS, vowels.map((v) => `vowel:${v}`), weights ?? {}, MIN_PER_VOWEL)
+export function makeVowelRound(target: Syllable, all: Syllable[], random: Random): Round {
+  const sameLetter = shuffle(all.filter((s) => s.letter === target.letter && s.vowel !== target.vowel), random).slice(0, 2)
+  const others = all.filter((s) => s.letter !== target.letter && s.vowel === target.vowel)
+  const fourth = others[Math.floor(random() * others.length)]
+  return { target, options: shuffle([target, ...sameLetter, fourth], random) }
+}
+
+/**
+ * Level 3's three cards: the syllable heard, the letter that sounds like it with the same vowel (בָּ or פָּ?),
+ * and the heard letter with the other vowel.
+ */
+export function makeSoundRound(target: Syllable, all: Syllable[], random: Random): Round {
+  const pair = pairOf(target.letter)!
+  const partner = pair.letters.find((l) => l !== target.letter)!
+  const alike = all.find((s) => s.letter === partner && s.vowel === target.vowel)!
+  const otherVowel = all.find((s) => s.letter === target.letter && s.vowel !== target.vowel)!
+  return { target, options: shuffle([target, alike, otherVowel], random) }
+}
+
+/** The skill an answer practises, at each level. */
+export const listenSkill = (target: Syllable, level: number) =>
+  level >= 3 ? `sound:${pairOf(target.letter)!.id}` : `vowel:${target.vowel}`
+
+/**
+ * A practice of 10 rounds, split between the skills: evenly without a plan, by their weights with one
+ * (a minimum each). Within a skill, every syllable comes before any comes again, in a random order.
+ * `all` is level 1's syllables (passed in, for tests); the other levels have their own.
+ */
+export function makeSession(all: Syllable[], random: Random, weights?: Weights, level = 1): Round[] {
+  const pool = level >= 3 ? SOUND_ALIKE : level === 2 ? ALL_VOWELS : all
+  const skillOf = (s: Syllable) => listenSkill(s, level)
+  const skills = [...new Set(pool.map(skillOf))]
+  const counts = share(LISTEN_ROUNDS, skills, weights ?? {}, level === 1 ? MIN_PER_VOWEL : MIN_PER_SKILL)
   const targets: Syllable[] = []
-  for (const v of vowels) {
-    const own = all.filter((s) => s.vowel === v)
+  for (const skill of skills) {
+    const own = pool.filter((s) => skillOf(s) === skill)
     let bag: Syllable[] = []
-    for (let k = 0; k < counts[`vowel:${v}`]; k++) {
+    for (let k = 0; k < counts[skill]; k++) {
       if (!bag.length) bag = shuffle(own, random)
       targets.push(bag.pop()!)
     }
   }
-  return shuffle(targets, random).map((target) => makeRound(target, all, random))
+  const round = level >= 3 ? makeSoundRound : level === 2 ? makeVowelRound : makeRound
+  return shuffle(targets, random).map((target) => round(target, pool, random))
 }
 
 /** A random function that always gives the same numbers for the same seed (for tests). */
