@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import io.github.barakes.readtogether.Errors;
+import io.github.barakes.readtogether.children.ChildService;
 
 /** Keeping a child's practices, and the week in short for the parent. */
 @Service
@@ -53,10 +54,14 @@ public class PracticeService {
         this.clock = clock;
     }
 
+    /** theme: the friend it was played with, for the album; none from pages older than the album on the server. */
     @Transactional
-    public void save(Long childId, String world, List<Answer> given) {
+    public void save(Long childId, String world, List<Answer> given, String theme) {
         if (world == null || !WORLDS.contains(world)) {
             throw new Errors.BadRequest("The world is listen, twins, blend, read, story, write, spell, order or match");
+        }
+        if (theme != null && !ChildService.THEMES.contains(theme)) {
+            throw new Errors.BadRequest("The friend is animals, sport or space");
         }
         if (given == null || given.isEmpty() || given.size() > MAX_ANSWERS) {
             throw new Errors.BadRequest("A practice has 1 to 20 answers");
@@ -68,7 +73,7 @@ public class PracticeService {
                 throw new Errors.BadRequest("An answer is an item, a skill and 1 to 10 tries");
             }
         }
-        Practice practice = practices.save(new Practice(childId, world, clock.instant()));
+        Practice practice = practices.save(new Practice(childId, world, clock.instant(), theme));
         answers.saveAll(given.stream()
                 .map(a -> new AnswerRow(practice.getId(), a.itemId(), a.skill(), a.tries()))
                 .toList());

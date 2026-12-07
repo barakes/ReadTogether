@@ -27,13 +27,18 @@ public class Practice {
     @Column(name = "done_at", nullable = false)
     private Instant doneAt;
 
+    /** The friend the child played with: its sticker for this world goes in the album. None for older practices. */
+    @Column(length = 10)
+    private String theme;
+
     protected Practice() {
     }
 
-    public Practice(Long childId, String world, Instant doneAt) {
+    public Practice(Long childId, String world, Instant doneAt, String theme) {
         this.childId = childId;
         this.world = world;
         this.doneAt = doneAt;
+        this.theme = theme;
     }
 
     public Long getId() {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, addChild, checkCredentials, checkNickname, me, plan, problemText, sendPractices, signIn, signOut } from './api'
+import { ApiError, addChild, checkCredentials, checkNickname, me, plan, problemText, saveAlbum, savedAlbum, sendPractices, signIn, signOut } from './api'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -102,6 +102,39 @@ describe('sending practices', () => {
     await sendPractices('t', practice(1))
     expect(fetch).toHaveBeenCalledTimes(2)
     expect(outbox()).toHaveLength(0)
+  })
+
+  it('sends levels with the practices, in the order they happened', async () => {
+    store.clear()
+    vi.stubGlobal('localStorage', fakeStorage)
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
+    await sendPractices('t', practice(1))
+    await sendPractices('t', { kind: 'level', childId: 1, world: 'twins', level: 2 })
+    expect(outbox()).toHaveLength(2)
+
+    const fetch = answer(204)
+    vi.stubGlobal('fetch', fetch)
+    await sendPractices('t')
+    expect(fetch.mock.calls.map((c) => [c[1].method, c[0]])).toEqual([
+      ['POST', '/api/children/1/practices'],
+      ['PUT', '/api/children/1/levels/twins'],
+    ])
+    expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({ level: 2 })
+    expect(outbox()).toHaveLength(0)
+  })
+
+  it('a practice that reaches the server joins the album kept on this device, with its friend', async () => {
+    store.clear()
+    vi.stubGlobal('localStorage', fakeStorage)
+    saveAlbum(1, [{ world: 'listen', theme: null }])
+    const fetch = answer(204)
+    vi.stubGlobal('fetch', fetch)
+    await sendPractices('t', { ...practice(1), theme: 'space' })
+    expect(JSON.parse(fetch.mock.calls[0][1].body).theme).toBe('space')
+    expect(savedAlbum(1)).toEqual([
+      { world: 'listen', theme: null },
+      { world: 'twins', theme: 'space' },
+    ])
   })
 
   it('the plan becomes a weight per skill', async () => {

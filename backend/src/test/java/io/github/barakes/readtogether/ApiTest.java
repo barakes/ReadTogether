@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -18,12 +19,15 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.sql.DataSource;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -56,6 +60,8 @@ class ApiTest {
     private PracticeRepository practices;
     @Autowired
     private AnswerRepository answers;
+    @Autowired
+    private DataSource dataSource;
 
     private MockMvc mvc;
     private String address;
@@ -111,6 +117,15 @@ class ApiTest {
         mvc.perform(json(as(token, post("/api/children/" + childId + "/practices")),
                         "{\"world\":\"" + world + "\",\"answers\":" + answersJson + "}"))
                 .andExpect(status().isNoContent());
+    }
+
+    private void setLevel(String token, String childId, String world, int level) throws Exception {
+        mvc.perform(json(as(token, put("/api/children/" + childId + "/levels/" + world)), "{\"level\":" + level + "}"))
+                .andExpect(status().isNoContent());
+    }
+
+    private long levelsKept() {
+        return JdbcClient.create(dataSource).sql("SELECT count(*) FROM child_levels").query(Long.class).single();
     }
 
     // --- accounts ---
@@ -300,6 +315,55 @@ class ApiTest {
         assertEquals(0, practices.count());
     }
 
+    // --- what follows the child from device to device ---
+
+    @Test
+    void theAlbumAndTheLevelsFollowTheChild() throws Exception {
+        String token = signUp("dana@example.com");
+        String child = addChild(token, "נועה");
+        // From an older page, without the friend; then from a new one, with it.
+        practise(token, child, "listen", "[{\"itemId\":\"ma\",\"skill\":\"vowel:kamatz\",\"tries\":1}]");
+        mvc.perform(json(as(token, post("/api/children/" + child + "/practices")),
+                        "{\"world\":\"read\",\"theme\":\"space\",\"answers\":[{\"itemId\":\"dubi\",\"skill\":\"read:2\",\"tries\":1}]}"))
+                .andExpect(status().isNoContent());
+        setLevel(token, child, "twins", 2);
+        setLevel(token, child, "twins", 3); // the latest one counts
+        setLevel(token, child, "read", 2);
+
+        mvc.perform(as(token, get("/api/children/" + child + "/progress")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.levels.twins").value(3))
+                .andExpect(jsonPath("$.levels.read").value(2))
+                .andExpect(jsonPath("$.levels.length()").value(2))
+                // Oldest first, as the stickers were earned.
+                .andExpect(jsonPath("$.album.length()").value(2))
+                .andExpect(jsonPath("$.album[0].world").value("listen"))
+                .andExpect(jsonPath("$.album[1].world").value("read"))
+                .andExpect(jsonPath("$.album[1].theme").value("space"));
+        assertEquals(2, levelsKept());
+    }
+
+    @Test
+    void levelsAndFriendsThatAreRefused() throws Exception {
+        String dana = signUp("dana@example.com");
+        String yossi = signUp("yossi@example.com");
+        String child = addChild(dana, "נועה");
+        String levels = "/api/children/" + child + "/levels/";
+        for (String[] bad : new String[][] {{"sea", "{\"level\":2}"}, {"twins", "{\"level\":0}"},
+                {"twins", "{\"level\":10}"}, {"twins", "{}"}}) {
+            mvc.perform(json(as(dana, put(levels + bad[0])), bad[1])).andExpect(status().isBadRequest());
+        }
+        mvc.perform(json(as(dana, post("/api/children/" + child + "/practices")),
+                        "{\"world\":\"read\",\"theme\":\"jungle\",\"answers\":[{\"itemId\":\"dubi\",\"skill\":\"read:2\",\"tries\":1}]}"))
+                .andExpect(status().isBadRequest());
+
+        // Another parent's child: the same 404 as one that doesn't exist.
+        mvc.perform(json(as(yossi, put(levels + "twins")), "{\"level\":2}")).andExpect(status().isNotFound());
+        mvc.perform(as(yossi, get("/api/children/" + child + "/progress"))).andExpect(status().isNotFound());
+        assertEquals(0, levelsKept());
+        assertEquals(0, practices.count());
+    }
+
     // --- deleting ---
 
     @Test
@@ -327,7 +391,9 @@ class ApiTest {
         String token = signUp("dana@example.com");
         String child = addChild(token, "נועה");
         practise(token, child, "listen", "[{\"itemId\":\"ma\",\"skill\":\"vowel:kamatz\",\"tries\":1}]");
+        setLevel(token, child, "listen", 2);
         mvc.perform(as(token, delete("/api/children/" + child))).andExpect(status().isNoContent());
+        assertEquals(0, levelsKept());
         assertEquals(0, children.count());
         assertEquals(0, practices.count());
         assertEquals(0, answers.count());

@@ -2,7 +2,8 @@ import { type ReactElement, useCallback, useEffect, useRef, useState } from 'rea
 import { ParentArea } from './components/ParentArea'
 import { ParentGate } from './components/ParentGate'
 import { type Child, children as listChildren, plan, saveChildId, savedChildId, savedToken, sendPractices } from './engine/api'
-import { levelAfter, levelOf, saveLevel } from './engine/levels'
+import { levelAfter, levelOf } from './engine/levels'
+import { albumOf, changeLevel, syncProgress } from './engine/sync'
 import type { Weights } from './engine/plan'
 import { type Answer, albumSlots, loadSessions, saveSession, sessionsOf, stickersOf } from './engine/progress'
 import { TEXT_SIZES, type TextSize, saveTextSize, savedTextSize } from './engine/settings'
@@ -68,6 +69,21 @@ export default function App() {
       })
   }, [pickChild])
 
+  // A signed-in child's levels and album, from the server (they may have played on another device).
+  // `synced` changes when they arrive, so the screen shows them.
+  const [, setSynced] = useState(0)
+  useEffect(() => {
+    const token = savedToken()
+    if (!token || childId === null || !kids?.some((c) => c.id === childId)) return
+    let gone = false
+    void syncProgress(token, childId).then((ok) => {
+      if (ok && !gone) setSynced((n) => n + 1)
+    })
+    return () => {
+      gone = true
+    }
+  }, [childId, kids])
+
   // Each practice gets a number. Leaving it in the middle changes the number, so a practice that
   // finishes after it was left (a sound that was still ending) isn't saved and doesn't open "done".
   const run = useRef(0)
@@ -119,13 +135,13 @@ export default function App() {
   const finishPractice = (world: WorldId, answers: Answer[]) => {
     saveSession({ world, at: new Date().toISOString(), answers, sticker: current.stickers[world], child: child?.id })
     const token = savedToken()
-    if (token && child) void sendPractices(token, { childId: child.id, world, answers })
+    if (token && child) void sendPractices(token, { childId: child.id, world, answers, theme: current.id })
     // A world with levels moves up after a practice that went well, and down, quietly, after a hard one.
     let levelUp: number | undefined
     if (hasLevels(world)) {
       const before = levelOf(world, child?.id ?? null)
       const after = levelAfter(before, answers, maxLevel(world))
-      saveLevel(world, child?.id ?? null, after)
+      changeLevel(world, child?.id ?? null, after)
       if (after > before) levelUp = after
     }
     setScreen({ name: 'done', world, answers, levelUp })
@@ -137,7 +153,8 @@ export default function App() {
     setScreen({ name: 'home' })
   }
 
-  const stickers = stickersOf(loadSessions(), child?.id ?? null)
+  // A signed-in child's album is the one kept on the server (the same on every device); otherwise, this device's.
+  const stickers = (child && albumOf(child)) ?? stickersOf(loadSessions(), child?.id ?? null)
   // Read again on every render, so a world hidden in the parent area is gone when the parent comes back.
   const hidden = hiddenWorlds(child?.id ?? null)
 

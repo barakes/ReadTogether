@@ -120,3 +120,36 @@ test('after the first visit it works offline: the page, and a world with its sou
   await openWorld(page, 'קוֹרְאִים בְּקוֹל')
   await expect(page.locator('.read-word .word')).toBeVisible()
 })
+
+test("a signed-in child's levels and album come from the server, as on their other devices", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('readtogether.token', 'test-token')
+    localStorage.setItem('readtogether.theme', 'animals')
+  })
+  const sent: string[] = []
+  await page.route('**/api/**', async (route) => {
+    const url = new URL(route.request().url())
+    sent.push(`${route.request().method()} ${url.pathname}`)
+    if (url.pathname === '/api/children') return route.fulfill({ json: [{ id: 1, nickname: 'נועה', theme: 'animals' }] })
+    if (url.pathname === '/api/children/1/progress')
+      return route.fulfill({ json: { levels: { read: 3 }, album: [{ world: 'listen', theme: 'space' }, { world: 'twins', theme: null }] } })
+    return route.fulfill({ status: 204 })
+  })
+  await page.goto('/')
+  await expect(page.getByText('שָׁלוֹם, נועה!')).toBeVisible()
+  await expect(page.locator('.world', { hasText: 'קוֹרְאִים בְּקוֹל' })).toContainText('שָׁלָב 3')
+  await expect(page.locator('.album-button')).toContainText('(2)')
+
+  // A practice here: its sticker joins the album, and it's sent with the friend it was played with.
+  await openWorld(page, 'קוֹרְאִים בְּקוֹל')
+  const right = page.getByRole('button', { name: '✓ קרא נכון' })
+  for (let word = 0; word < 6; word++) {
+    await expect(right).toBeEnabled({ timeout: 15_000 })
+    await right.click()
+  }
+  await expect(finished(page)).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('button', { name: 'לָאַלְבּוֹם (3)' })).toBeVisible()
+  await expect.poll(() => sent).toContain('POST /api/children/1/practices')
+  // Every word right: a level up, sent too.
+  await expect.poll(() => sent).toContain('PUT /api/children/1/levels/read')
+})

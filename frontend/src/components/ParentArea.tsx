@@ -3,7 +3,8 @@ import { Account } from './Account'
 import { skill } from '../content/skills'
 import { type SkillStats, loadSessions, practicesBy, sessionsOf, skillStats, stillHard } from '../engine/progress'
 import { TEXT_SIZES, type TextSize } from '../engine/settings'
-import { levelOf, saveLevel } from '../engine/levels'
+import { levelOf } from '../engine/levels'
+import { changeLevel } from '../engine/sync'
 import { GROUPS, WORLD_IDS } from '../worlds/ids'
 import { WORLDS } from '../worlds/registry'
 import { hiddenWorlds, saveHidden, toggled } from '../worlds/shown'
@@ -155,7 +156,7 @@ export function ParentArea({ theme, child, onPickChild, onChildren, textSize, on
                   aria-checked={levels[world] === i + 1}
                   className={levels[world] === i + 1 ? 'choice on' : 'choice'}
                   onClick={() => {
-                    saveLevel(world, childId, i + 1)
+                    changeLevel(world, childId, i + 1)
                     setLevels({ ...levels, [world]: i + 1 })
                   }}
                 >

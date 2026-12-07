@@ -1,0 +1,64 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { saveAlbum } from './api'
+import { levelOf } from './levels'
+import { albumOf, changeLevel, syncProgress } from './sync'
+
+const store = new Map<string, string>()
+const fakeStorage = {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, v),
+  removeItem: (k: string) => void store.delete(k),
+}
+const child = { id: 1, nickname: 'נועה', theme: 'animals' as const }
+
+beforeEach(() => {
+  store.clear()
+  vi.stubGlobal('localStorage', fakeStorage)
+  store.set('readtogether.token', 't')
+})
+afterEach(() => vi.unstubAllGlobals())
+
+const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 })
+
+describe("a signed-in child's progress", () => {
+  it('takes the levels and the album from the server', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ levels: { twins: 3 }, album: [{ world: 'twins', theme: 'space' }] })))
+    expect(await syncProgress('t', 1)).toBe(true)
+    expect(levelOf('twins', 1)).toBe(3)
+    expect(albumOf(child)).toEqual(['🪐']) // space's sticker for twins
+  })
+
+  it('a level changed here and not sent yet is newer than the server\'s', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
+    changeLevel('twins', 1, 4)
+    await Promise.resolve()
+    // Back online: the level is sent first, but say the server's answer was read before it arrived.
+    const fetch = vi.fn((url: string) =>
+      Promise.resolve(url.endsWith('/progress') ? json({ levels: { twins: 2 }, album: [] }) : new Response(null, { status: 503 })),
+    )
+    vi.stubGlobal('fetch', fetch)
+    await syncProgress('t', 1)
+    expect(levelOf('twins', 1)).toBe(4)
+  })
+
+  it('the album: what the server has, then what is waiting to be sent; old practices take the child\'s friend', () => {
+    saveAlbum(1, [{ world: 'listen', theme: null }])
+    store.set('readtogether.outbox', JSON.stringify([
+      { childId: 1, world: 'read', answers: [], theme: 'sport' },
+      { kind: 'level', childId: 1, world: 'read', level: 2 },
+      { childId: 2, world: 'read', answers: [] },
+    ]))
+    expect(albumOf(child)).toEqual(['🦔', '🎯'])
+  })
+
+  it('never fetched on this device: no album from the server yet', () => {
+    expect(albumOf(child)).toBeNull()
+  })
+
+  it('without the server it says so, and keeps what is here', async () => {
+    saveAlbum(1, [{ world: 'listen', theme: null }])
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
+    expect(await syncProgress('t', 1)).toBe(false)
+    expect(albumOf(child)).toEqual(['🦔'])
+  })
+})

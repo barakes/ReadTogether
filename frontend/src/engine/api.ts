@@ -32,6 +32,7 @@ export function saveToken(token: string | null) {
       localStorage.removeItem(TOKEN_KEY)
       localStorage.removeItem(CHILD_KEY)
       localStorage.removeItem(OUTBOX_KEY)
+      localStorage.removeItem(ALBUM_KEY)
     }
   } catch {
     // Private mode or blocked storage: the sign-in lasts until the page is closed.
@@ -84,8 +85,26 @@ export const deleteChild = (token: string, id: number) => call<void>('DELETE', `
 
 export type PracticeWorld = WorldId
 
-export const savePractice = (token: string, childId: number, world: PracticeWorld, answers: Answer[]) =>
-  call<void>('POST', `/api/children/${childId}/practices`, token, { world, answers })
+/** theme: the friend the child played with, so the album shows that friend's sticker on every device. */
+export const savePractice = (token: string, childId: number, world: PracticeWorld, answers: Answer[], theme?: Child['theme']) =>
+  call<void>('POST', `/api/children/${childId}/practices`, token, { world, answers, theme })
+
+/** A sticker in a child's album: the world it was earned in, and the friend (none for practices from before). */
+export interface AlbumSticker {
+  world: PracticeWorld
+  theme: Child['theme'] | null
+}
+
+/** What follows a child from device to device: each world's level, and the album (oldest first). */
+export interface Progress {
+  levels: Partial<Record<PracticeWorld, number>>
+  album: AlbumSticker[]
+}
+
+export const progress = (token: string, childId: number) => call<Progress>('GET', `/api/children/${childId}/progress`, token)
+
+export const putLevel = (token: string, childId: number, world: PracticeWorld, level: number) =>
+  call<void>('PUT', `/api/children/${childId}/levels/${world}`, token, { level })
 
 /** How long a child waits for the plan before the practice starts without it. */
 export const PLAN_WAIT_MS = 1500
@@ -110,15 +129,32 @@ export interface Summary {
 export const summary = (token: string, childId: number, days = 7) =>
   call<Summary>('GET', `/api/children/${childId}/summary?days=${days}`, token)
 
-// Practices not sent yet (no internet on the tablet, the server asleep): kept here and sent next time.
+// Practices and levels not sent yet (no internet on the tablet, the server asleep): kept here and sent next time,
+// in the order they happened.
 const OUTBOX_KEY = 'readtogether.outbox'
 const OUTBOX_MAX = 50
 
-interface Unsent {
+export interface UnsentPractice {
+  kind?: 'practice' // entries kept before levels were sent have no kind: they're all practices
   childId: number
   world: PracticeWorld
   answers: Answer[]
+  theme?: Child['theme']
 }
+
+export interface UnsentLevel {
+  kind: 'level'
+  childId: number
+  world: PracticeWorld
+  level: number
+}
+
+export type Unsent = UnsentPractice | UnsentLevel
+
+export const isLevel = (u: Unsent): u is UnsentLevel => u.kind === 'level'
+
+/** What's waiting to be sent, for one child. */
+export const unsentFor = (childId: number) => loadOutbox().filter((u) => u.childId === childId)
 
 function loadOutbox(): Unsent[] {
   try {
@@ -139,7 +175,7 @@ function saveOutbox(list: Unsent[]) {
 }
 
 /**
- * Keeps a finished practice (if given) for sending, then sends it and any left from before, in order.
+ * Keeps a finished practice or a new level (if given) for sending, then sends it and any left from before, in order.
  * It stops at the first one the server can't take now, and keeps it and those after it for next time.
  * One the server refuses for good (the child was deleted, or it isn't valid) is dropped.
  * Sends never overlap, so a practice is never sent twice.
@@ -155,7 +191,12 @@ let sending: Promise<void> = Promise.resolve()
 async function flush(token: string): Promise<void> {
   for (let next = loadOutbox()[0]; next; next = loadOutbox()[0]) {
     try {
-      await savePractice(token, next.childId, next.world, next.answers)
+      if (isLevel(next)) await putLevel(token, next.childId, next.world, next.level)
+      else {
+        await savePractice(token, next.childId, next.world, next.answers, next.theme)
+        // Now it's on the server: its sticker moves from "waiting" to the album kept from the server.
+        addToAlbum(next.childId, { world: next.world, theme: next.theme ?? null })
+      }
     } catch (e) {
       const status = e instanceof ApiError ? e.status : 0
       if (status === 0 || status === 429 || status >= 500) return // try again later
@@ -167,6 +208,38 @@ async function flush(token: string): Promise<void> {
     }
     saveOutbox(loadOutbox().slice(1))
   }
+}
+
+// Each child's album as the server last gave it (plus what was sent since), so it shows without internet too.
+const ALBUM_KEY = 'readtogether.album'
+const ALBUM_MAX = 500
+
+function loadAlbums(): Record<string, AlbumSticker[]> {
+  try {
+    const all = JSON.parse(localStorage.getItem(ALBUM_KEY) ?? '{}')
+    return all && typeof all === 'object' && !Array.isArray(all) ? all : {}
+  } catch {
+    return {}
+  }
+}
+
+/** The album kept from the server for a child; null when it was never fetched on this device. */
+export function savedAlbum(childId: number): AlbumSticker[] | null {
+  const album = loadAlbums()[childId]
+  return Array.isArray(album) ? album : null
+}
+
+export function saveAlbum(childId: number, album: AlbumSticker[]) {
+  try {
+    localStorage.setItem(ALBUM_KEY, JSON.stringify({ ...loadAlbums(), [childId]: album.slice(-ALBUM_MAX) }))
+  } catch {
+    // Not kept: it's fetched again next time.
+  }
+}
+
+function addToAlbum(childId: number, sticker: AlbumSticker) {
+  const album = savedAlbum(childId)
+  if (album) saveAlbum(childId, [...album, sticker])
 }
 
 const CHILD_KEY = 'readtogether.child'

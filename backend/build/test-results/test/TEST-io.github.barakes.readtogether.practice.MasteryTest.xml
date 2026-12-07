@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="io.github.barakes.readtogether.practice.MasteryTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-07T09:00:04.837Z" hostname="BARAK" time="0.01">
+<testsuite name="io.github.barakes.readtogether.practice.MasteryTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-07T12:04:26.840Z" hostname="BARAK" time="0.005">
   <properties/>
-  <testcase name="weeksWithoutPracticeBringItBackTowardsNotKnown()" classname="io.github.barakes.readtogether.practice.MasteryTest" time="0.003"/>
-  <testcase name="recentAnswersCountMore()" classname="io.github.barakes.readtogether.practice.MasteryTest" time="0.001"/>
-  <testcase name="alwaysRightTheFirstTimeIsNearlyMastered()" classname="io.github.barakes.readtogether.practice.MasteryTest" time="0.002"/>
-  <testcase name="theSecondTryCountsHalf()" classname="io.github.barakes.readtogether.practice.MasteryTest" time="0.001"/>
-  <testcase name="oneLuckyAnswerIsNotMastery()" classname="io.github.barakes.readtogether.practice.MasteryTest" time="0.001"/>
+  <testcase name="weeksWithoutPracticeBringItBackTowardsNotKnown()" classname="io.github.barakes.readtogether.practice.MasteryTest" time="0.002"/>
+  <testcase name="recentAnswersCountMore()" classname="io.github.barakes.readtogether.practice.MasteryTest" time="0.0"/>
+  <testcase name="alwaysRightTheFirstTimeIsNearlyMastered()" classname="io.github.barakes.readtogether.practice.MasteryTest" time="0.001"/>
+  <testcase name="theSecondTryCountsHalf()" classname="io.github.barakes.readtogether.practice.MasteryTest" time="0.0"/>
+  <testcase name="oneLuckyAnswerIsNotMastery()" classname="io.github.barakes.readtogether.practice.MasteryTest" time="0.0"/>
   <testcase name="noAnswersNoPlan()" classname="io.github.barakes.readtogether.practice.MasteryTest" time="0.0"/>
   <testcase name="theHardestComesFirstWithTheLargestWeight()" classname="io.github.barakes.readtogether.practice.MasteryTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
