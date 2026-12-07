@@ -67,9 +67,15 @@ export function Account({ theme, onPickChild, onChildren }: Props) {
       .then((k) => {
         setKids(k)
         onChildren(k)
+        // Just signed in, and only one child: it's them who practise here, so their levels and album follow them.
+        if (k.length === 1 && !k.some((c) => c.id === savedChildId())) {
+          saveChildId(k[0].id)
+          setChosen(k[0].id)
+          onPickChild(k[0])
+        }
       })
       .catch(failed)
-  }, [token, forget, onChildren])
+  }, [token, forget, onChildren, onPickChild])
 
   const pick = (child: Child) => {
     saveChildId(child.id)
@@ -159,6 +165,10 @@ export function Account({ theme, onPickChild, onChildren }: Props) {
         ) : kids.length === 0 ? (
           <p>עוד אין ילדים בחשבון. הוסיפו כינוי (לא צריך שם מלא).</p>
         ) : (
+          <>
+          {!kids.some((c) => c.id === chosen) && (
+            <p className="hint">בחרו מי מתרגל במכשיר הזה. עד שבוחרים, השלבים והמדבקות נשמרים רק במכשיר.</p>
+          )}
           <ul className="kids">
             {kids.map((c) => (
               <li key={c.id}>
@@ -182,6 +192,7 @@ export function Account({ theme, onPickChild, onChildren }: Props) {
               </li>
             ))}
           </ul>
+          </>
         )}
 
         {kids !== null && kids.length < MAX_CHILDREN && (

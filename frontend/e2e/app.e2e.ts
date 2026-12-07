@@ -153,3 +153,25 @@ test("a signed-in child's levels and album come from the server, as on their oth
   // Every word right: a level up, sent too.
   await expect.poll(() => sent).toContain('PUT /api/children/1/levels/read')
 })
+
+test('signing in with one child picks that child, so what they do follows them', async ({ page }) => {
+  await page.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname
+    if (path === '/api/sessions') return route.fulfill({ json: { token: 'test-token' } })
+    if (path === '/api/me') return route.fulfill({ json: { email: 'parent@example.com' } })
+    if (path === '/api/children') return route.fulfill({ json: [{ id: 5, nickname: 'נועה', theme: 'sport' }] })
+    if (path === '/api/children/5/progress') return route.fulfill({ json: { levels: {}, album: [] } })
+    return route.fulfill({ status: 204 })
+  })
+  await pickFriend(page)
+  const gate = page.getByRole('button', { name: 'אזור ההורים: להחזיק לחוץ שתי שניות' })
+  await gate.hover()
+  await page.mouse.down()
+  await page.waitForTimeout(2300)
+  await page.mouse.up()
+  await page.getByLabel('מייל').fill('parent@example.com')
+  await page.getByLabel('סיסמה').fill('a-good-password')
+  await page.getByRole('button', { name: 'כניסה', exact: true }).click()
+  await expect(page.getByRole('button', { name: /נועה/ })).toHaveAttribute('aria-pressed', 'true')
+  expect(await page.evaluate(() => localStorage.getItem('readtogether.child'))).toBe('5')
+})

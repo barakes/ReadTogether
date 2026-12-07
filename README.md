@@ -116,9 +116,9 @@ For parents, in Hebrew: [the privacy page](https://korim-beyachad.onrender.com/p
 - **Frontend (Vitest, 107 tests):** the session builders, mastery-weighted sharing, levels, the tracing checker
   (colouring in or a reversed shape doesn't pass), that every word is pointed and that its plain spelling lines up
   letter by letter, the outbox.
-- **Backend (JUnit 5 + Testcontainers, 32 tests):** the whole API against a real PostgreSQL, the mastery
+- **Backend (JUnit 5 + Testcontainers, 33 tests):** the whole API against a real PostgreSQL, the mastery
   calculation, the rate limiter.
-- **Browser (Playwright, 7 tests):** the built app in Chromium on a tablet-sized screen, used as a child and a parent
+- **Browser (Playwright, 8 tests):** the built app in Chromium on a tablet-sized screen, used as a child and a parent
   would: pick a friend, play a world to its sticker (it stays in the album after a reload), move up a level, get help
   syllable by syllable, open the parent area only by holding, keep working offline after the first visit, and show a signed-in child's levels and album from the server.
 - **CI:** GitHub Actions runs all three on every push.
