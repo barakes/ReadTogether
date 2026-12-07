@@ -4,7 +4,7 @@ import { BLEND_WORDS, type BlendWord, partFile } from '../content/blend'
 import { WORDS } from '../content/twins'
 import { SPELL_WORDS } from '../content/spelling'
 import { TRACE_LETTERS, type TraceLetter, letterFile } from '../content/writing'
-import { STORIES, type Story, bare, sentenceFile, storyWordFile, wordsOf } from '../content/stories'
+import { STORIES, type Story, sentenceFile, spokenSentence, spokenWord, storyWordFile, wordsOf } from '../content/stories'
 
 // Playing sounds, through the browser's audio engine (Web Audio).
 //
@@ -149,12 +149,12 @@ export function say(line: keyof typeof LINES): Promise<boolean> {
 
 /** One sentence of a story, whole. */
 export function playSentence(story: Story, index: number): Promise<boolean> {
-  return limited(play(sentenceFile(story, index), story.sentences[index].text))
+  return limited(play(sentenceFile(story, index), spokenSentence(story.sentences[index])))
 }
 
 /** One word of a story, tapped by the child. */
 export function playStoryWord(word: string): Promise<boolean> {
-  return limited(play(storyWordFile(word), bare(word)))
+  return limited(play(storyWordFile(word), spokenWord(word)))
 }
 
 /** A letter's name ("דָּלֶת"), in "Writing". */

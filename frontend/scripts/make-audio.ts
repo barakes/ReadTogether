@@ -15,7 +15,7 @@ import { BLEND_WORDS, partFile } from '../src/content/blend.ts'
 import { WORDS } from '../src/content/twins.ts'
 import { TRACE_LETTERS, letterFile } from '../src/content/writing.ts'
 import { SPELL_WORDS } from '../src/content/spelling.ts'
-import { STORIES, bare, sentenceFile, storyWordFile, wordsOf } from '../src/content/stories.ts'
+import { STORIES, sentenceFile, spokenSentence, spokenWord, storyWordFile, wordsOf } from '../src/content/stories.ts'
 
 const VOICE_ID = process.env.VOICE_ID ?? 'cgSgspJ2msm6clMCkdW9' // Jessica, one of ElevenLabs' own voices (free plans can use those through the API)
 const MODEL = process.env.MODEL ?? 'eleven_v3'
@@ -39,8 +39,8 @@ const items = [
   // Writing: each letter's name.
   ...TRACE_LETTERS.map((l) => ({ file: letterFile(l), text: l.name })),
   // Stories: every sentence whole, and every word alone (for tapping), each word once.
-  ...STORIES.flatMap((story) => story.sentences.map((s, i) => ({ file: sentenceFile(story, i), text: s.text }))),
-  ...STORIES.flatMap((story) => story.sentences.flatMap((s) => wordsOf(s).map((w) => ({ file: storyWordFile(w), text: bare(w) })))),
+  ...STORIES.flatMap((story) => story.sentences.map((s, i) => ({ file: sentenceFile(story, i), text: spokenSentence(s) }))),
+  ...STORIES.flatMap((story) => story.sentences.flatMap((s) => wordsOf(s).map((w) => ({ file: storyWordFile(w), text: spokenWord(w) })))),
 ]
   // A word in two worlds (banana, limon) has one file.
   .filter((item, i, all) => all.findIndex((other) => other.file === item.file) === i).filter((i) => only.length === 0 || only.includes(i.file))

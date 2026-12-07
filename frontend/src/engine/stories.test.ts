@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { STORIES, bare, sentenceFile, storyWordFile, wordsOf } from '../content/stories'
+import { SPOKEN, STORIES, bare, sentenceFile, spokenSentence, spokenWord, storyWordFile, wordsOf } from '../content/stories'
 import type { Session } from './progress'
 import { nextStory, sentenceItem } from './stories'
 
@@ -47,5 +47,19 @@ describe('which story comes next', () => {
     expect(second.id).not.toBe(first.id)
     expect(second.id).toMatch(/^ball-/)
     expect(nextStory([read('ball-pitch'), read('ball-dog')], 'ball-').id).not.toMatch(/^ball-/)
+  })
+})
+
+describe('words the voice says wrong', () => {
+  it('a word with a patah under its last ח or ע is given to the voice without niqqud, alone and in its sentence', () => {
+    expect(spokenWord('תַּפּוּחַ.')).toBe('תפוח')
+    const sentence = { text: 'הַסּוּס אוֹכֵל תַּפּוּחַ.', picture: '🍎' }
+    expect(spokenSentence(sentence)).toBe('הַסּוּס אוֹכֵל תפוח.')
+  })
+
+  it('every such word in the stories is on the list', () => {
+    for (const story of STORIES)
+      for (const s of story.sentences)
+        for (const w of wordsOf(s)) if (/[חע]ַ$/.test(bare(w))) expect(SPOKEN[bare(w)], w).toBeDefined()
   })
 })

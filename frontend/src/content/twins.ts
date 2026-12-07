@@ -28,6 +28,7 @@ export interface Word {
    * דֶּלֶת is spelled like the letter's name (דָּלֶת), so the voice reads "dalet"; with ט it can't be the letter.
    * דְּבוֹרָה came out with a "b"; with וו (as in וופל) there's no ב to read hard.
    * בַּרְוָז came out with one ו, or a ב: written as usual, without niqqud (ברווז), it's read right.
+   * תַּפּוּחַ came out "tapuha": the voice reads the patah under the last ח after it, not before (patah ganuv).
    */
   say?: string
   /**
@@ -54,7 +55,7 @@ export const WORDS: Word[] = [
   { id: 'hatul', text: 'חָתוּל', picture: '🐱', pair: 'he-het', letter: 'ח' },
   { id: 'halav', text: 'חָלָב', picture: '🥛', pair: 'he-het', letter: 'ח' },
   { id: 'hamaniya', text: 'חַמָּנִיָּה', picture: '🌻', pair: 'he-het', letter: 'ח', plain: 'חמנייה' },
-  { id: 'tapuah', text: 'תַּפּוּחַ', picture: '🍎', pair: 'he-het', letter: 'ח' },
+  { id: 'tapuah', text: 'תַּפּוּחַ', picture: '🍎', pair: 'he-het', letter: 'ח', say: 'תפוח' },
 
   { id: 'vered', text: 'וֶרֶד', picture: '🌹', pair: 'vav-nun', letter: 'ו' },
   { id: 'vafel', text: 'וָפֶל', picture: '🧇', pair: 'vav-nun', letter: 'ו' },

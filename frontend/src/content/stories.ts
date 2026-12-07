@@ -97,3 +97,23 @@ export function storyWordFile(word: string): string {
 
 /** The words of a sentence, as shown (with their punctuation). */
 export const wordsOf = (sentence: Sentence) => sentence.text.split(' ')
+
+/**
+ * Words the voice says wrong with niqqud, and the spelling it's given instead. A patah under a last ח or ע
+ * (patah ganuv) is said before the letter, but the voice says it after: תַּפּוּחַ came out "tapuha".
+ * Without niqqud these everyday words are read right.
+ */
+export const SPOKEN: Record<string, string> = {
+  'תַּפּוּחַ': 'תפוח',
+  'יָרֵחַ': 'ירח',
+  'שָׂמֵחַ': 'שמח',
+}
+
+/** What the voice is given for a word tapped in a story. */
+export const spokenWord = (word: string) => SPOKEN[bare(word)] ?? bare(word)
+
+/** What the voice is given for a whole sentence: the same, with those words swapped. */
+export const spokenSentence = (sentence: Sentence) =>
+  wordsOf(sentence)
+    .map((w) => (SPOKEN[bare(w)] ? w.replace(bare(w), SPOKEN[bare(w)]) : w))
+    .join(' ')
