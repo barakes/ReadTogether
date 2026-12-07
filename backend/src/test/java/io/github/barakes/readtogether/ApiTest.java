@@ -414,4 +414,15 @@ class ApiTest {
                 .andReturn().getResponse().getHeader("Access-Control-Allow-Origin");
         assertNotEquals("https://evil.example", evil);
     }
+
+    @Test
+    void thePageMaySendALevel() throws Exception {
+        // A level is sent with PUT: unless it's allowed here, the browser refuses to send it.
+        mvc.perform(options("/api/children/1/levels/twins")
+                        .header("Origin", "http://localhost:5173")
+                        .header("Access-Control-Request-Method", "PUT")
+                        .header("Access-Control-Request-Headers", "Authorization, Content-Type"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+    }
 }

@@ -1,7 +1,7 @@
 import { THEMES, type ThemeId } from '../themes/themes'
-import type { WorldId } from '../worlds/ids'
+import { WORLD_IDS, type WorldId } from '../worlds/ids'
 import { type Child, isLevel, progress, saveAlbum, savedAlbum, savedToken, sendPractices, unsentFor } from './api'
-import { saveLevel } from './levels'
+import { levelOf, saveLevel } from './levels'
 
 // A signed-in child's levels and album follow them from device to device: the server keeps them,
 // this device keeps a copy (so it works offline), and what was done offline is sent later, in order.
@@ -21,6 +21,13 @@ export async function syncProgress(token: string, childId: number): Promise<bool
   await sendPractices(token) // first send what's waiting, so the server's answer includes it
   try {
     const p = await progress(token, childId)
+    // Levels set on this device before the server kept them: sent now, once, so other devices get them too.
+    const waiting = new Set(unsentFor(childId).flatMap((u) => (isLevel(u) ? [u.world] : [])))
+    for (const world of WORLD_IDS) {
+      if (p.levels[world] === undefined && !waiting.has(world) && levelOf(world, childId) > 1) {
+        changeLevel(world, childId, levelOf(world, childId))
+      }
+    }
     for (const [world, level] of Object.entries(p.levels)) saveLevel(world, childId, level)
     for (const u of unsentFor(childId)) if (isLevel(u)) saveLevel(u.world, childId, u.level)
     saveAlbum(childId, p.album)

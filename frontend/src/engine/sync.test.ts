@@ -41,6 +41,17 @@ describe("a signed-in child's progress", () => {
     expect(levelOf('twins', 1)).toBe(4)
   })
 
+  it('a level set here before the server kept levels is sent, so other devices get it', async () => {
+    store.set('readtogether.levels', JSON.stringify({ 'child-1': { spell: 3 } }))
+    const fetch = vi.fn((url: string) =>
+      Promise.resolve(url.endsWith('/progress') ? json({ levels: {}, album: [] }) : new Response(null, { status: 204 })),
+    )
+    vi.stubGlobal('fetch', fetch)
+    await syncProgress('t', 1)
+    await vi.waitFor(() => expect(fetch.mock.calls.map((c) => c[0])).toContain('/api/children/1/levels/spell'))
+    expect(levelOf('spell', 1)).toBe(3)
+  })
+
   it('the album: what the server has, then what is waiting to be sent; old practices take the child\'s friend', () => {
     saveAlbum(1, [{ world: 'listen', theme: null }])
     store.set('readtogether.outbox', JSON.stringify([
