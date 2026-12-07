@@ -8,11 +8,15 @@ import type { Random } from './listenAndPick'
 export const GRID = 40
 
 /** Enough of the letter is covered... */
-export const COVER_ENOUGH = 0.72
-/** ...and not too much of the drawing is off it. */
-export const OFF_AT_MOST = 0.3
+export const COVER_ENOUGH = 0.82
+/** ...and little of the drawing is off it. */
+export const OFF_AT_MOST = 0.18
 /** So much off the letter that it's scribbling: start again. */
-export const OFF_TOO_MUCH = 0.55
+export const OFF_TOO_MUCH = 0.45
+/** Colouring the letter in isn't writing it: a drawing far bigger than the letter's own line starts again. */
+export const INK_AT_MOST = 2.4
+/** How far beside the letter (in cells) a line still counts as on it. */
+const NEAR = 1
 
 export type Mask = Uint8Array // GRID*GRID, 1 where filled
 
@@ -48,10 +52,15 @@ export interface Score {
   cover: number
   /** How much of the drawing is off the letter, 0 to 1. */
   off: number
+  /** How big the drawing is next to the letter: 1 is the letter's own size. */
+  ink: number
 }
 
 export function score(letter: Mask, drawing: Mask): Score {
-  const near = widen(letter, 2)
+  // Near in both directions: a line beside the letter is on it, and a letter cell beside the line is covered.
+  // (A finger goes along the middle of a thick letter; it shouldn't have to fill it in.)
+  const near = widen(letter, NEAR)
+  const reach = widen(drawing, NEAR)
   let inLetter = 0
   let covered = 0
   let drawn = 0
@@ -59,20 +68,20 @@ export function score(letter: Mask, drawing: Mask): Score {
   for (let i = 0; i < letter.length; i++) {
     if (letter[i]) {
       inLetter++
-      if (drawing[i]) covered++
+      if (reach[i]) covered++
     }
     if (drawing[i]) {
       drawn++
       if (!near[i]) off++
     }
   }
-  return { cover: inLetter ? covered / inLetter : 0, off: drawn ? off / drawn : 0 }
+  return { cover: inLetter ? covered / inLetter : 0, off: drawn ? off / drawn : 0, ink: inLetter ? drawn / inLetter : 0 }
 }
 
 export type Verdict = 'done' | 'scribble' | 'more'
 
 export function verdict(s: Score): Verdict {
-  if (s.off > OFF_TOO_MUCH) return 'scribble'
+  if (s.off > OFF_TOO_MUCH || s.ink > INK_AT_MOST) return 'scribble'
   if (s.cover >= COVER_ENOUGH && s.off <= OFF_AT_MOST) return 'done'
   return 'more'
 }
@@ -91,3 +100,48 @@ export function makeWriteSession(random: Random): TraceLetter[] {
 }
 
 export const writeSkill = (l: TraceLetter) => `write:${l.pair}`
+
+/** The filled cells' box: left, top, right, bottom. */
+function box(mask: Mask) {
+  let l = GRID, t = GRID, r = -1, b = -1
+  for (let y = 0; y < GRID; y++)
+    for (let x = 0; x < GRID; x++)
+      if (mask[y * GRID + x]) {
+        l = Math.min(l, x)
+        t = Math.min(t, y)
+        r = Math.max(r, x)
+        b = Math.max(b, y)
+      }
+  return r < 0 ? null : { l, t, r, b }
+}
+
+export type Stroke = { x: number; y: number }[]
+
+/** About half a letter's line, in cells: a letter's box reaches this far past the middle of its lines. */
+const HALF_LINE = 1.5
+
+/**
+ * Writing from memory, on an empty board, the letter can be anywhere and any size: the finger's path is moved and
+ * stretched onto the letter's place (middle of line onto middle of line), then drawn again, and checked.
+ * Only the shape counts.
+ */
+export function fitTo(strokes: Stroke[], letter: Mask, radius: number): Mask {
+  const points = strokes.flat()
+  const to = box(letter)
+  if (points.length === 0 || !to) return emptyMask()
+  const l = Math.min(...points.map((p) => p.x)), r = Math.max(...points.map((p) => p.x))
+  const t = Math.min(...points.map((p) => p.y)), b = Math.max(...points.map((p) => p.y))
+  const [tl, tr, tt, tb] = [to.l + HALF_LINE, to.r - HALF_LINE, to.t + HALF_LINE, to.b - HALF_LINE]
+  const sx = (tr - tl) / Math.max(0.5, r - l)
+  const sy = (tb - tt) / Math.max(0.5, b - t)
+  const map = (p: { x: number; y: number }) => ({ x: tl + (p.x - l) * sx, y: tt + (p.y - t) * sy })
+  const out = emptyMask()
+  for (const stroke of strokes) {
+    const moved = stroke.map(map)
+    moved.forEach((p, i) => {
+      const prev = moved[Math.max(0, i - 1)]
+      paintLine(out, prev.x, prev.y, p.x, p.y, radius)
+    })
+  }
+  return out
+}

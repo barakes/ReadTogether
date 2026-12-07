@@ -5,16 +5,6 @@ import { share, type Weights } from './plan'
 /** How many words a practice has. */
 export const SPELL_ROUNDS = 8
 
-/** The levels of "Spelling detectives", for the parent. Each takes away one help. */
-export const SPELL_LEVELS = [
-  'שתי אפשרויות, עם תמונה',
-  'כל האותיות שנשמעות דומה',
-  'בלי תמונה',
-  'בלי ניקוד, כמו בספרים של כיתה ג׳',
-  'שתי אותיות חסרות במילה',
-]
-
-export const SPELL_MAX_LEVEL = SPELL_LEVELS.length
 
 export interface SpellRound {
   word: SpellWord

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { blankIndex, letters } from '../content/twins'
-import { makeTwinSession } from '../engine/twins'
+import { makeTwinSession, twinShowsNiqqud, twinShowsPicture } from '../engine/twins'
+import { withoutNiqqud } from '../content/spelling'
 import { playWord, say } from '../engine/voice'
 import { Helper } from '../themes/Helper'
 import type { Mood } from '../themes/Owl'
@@ -12,8 +13,8 @@ import type { Answer } from '../engine/progress'
  * The word is heard; the child picks the missing letter. A wrong letter fades and the word plays again;
  * the right one fills the gap, and the whole word is heard once more.
  */
-export function Twins({ onDone, weights }: { onDone: (answers: Answer[]) => void; weights?: Weights }) {
-  const rounds = useMemo(() => makeTwinSession(Math.random, weights), [weights])
+export function Twins({ onDone, weights, level = 1 }: { onDone: (answers: Answer[]) => void; weights?: Weights; level?: number }) {
+  const rounds = useMemo(() => makeTwinSession(Math.random, weights, level), [weights, level])
   const [index, setIndex] = useState(0)
   const [faded, setFaded] = useState<string[]>([])
   const [tries, setTries] = useState(0)
@@ -67,15 +68,20 @@ export function Twins({ onDone, weights }: { onDone: (answers: Answer[]) => void
         {rounds.map((r, i) => <span key={r.word.id} className={i < index ? 'dot done' : i === index ? 'dot now' : 'dot'} />)}
       </div>
       <Helper mood={mood} size={110} />
-      <button type="button" className="picture" onClick={() => playWord(round.word)} aria-label="לשמוע את המילה">
-        <span aria-hidden="true">{round.word.picture}</span>
+      <button
+        type="button"
+        className={twinShowsPicture(level) || solved ? 'picture' : 'picture listen-only'}
+        onClick={() => playWord(round.word)}
+        aria-label="לשמוע את המילה"
+      >
+        <span aria-hidden="true">{twinShowsPicture(level) || solved ? round.word.picture : '🔊'}</span>
       </button>
       <p className="word" aria-label={solved ? round.word.text : 'מילה עם אות חסרה'}>
         {parts.map((part, i) =>
           i === blank ? (
             <span key={i} className={solved ? 'gap filled' : 'gap'}>{solved ? part : ''}</span>
           ) : (
-            <span key={i}>{part}</span>
+            <span key={i}>{twinShowsNiqqud(level) || solved ? part : withoutNiqqud(part)}</span>
           ),
         )}
       </p>

@@ -7,8 +7,7 @@ import { ReadAloud } from './components/ReadAloud'
 import { StoryTime } from './components/StoryTime'
 import { Write } from './components/Write'
 import { Spell } from './components/Spell'
-import { levelAfter, levelOf, saveLevel } from './engine/levels'
-import { SPELL_MAX_LEVEL } from './engine/spelling'
+import { hasLevels, levelAfter, levelOf, maxLevel, saveLevel } from './engine/levels'
 import { FRIEND_PREFIX, nextStory } from './engine/stories'
 import type { Story } from './content/stories'
 import { Twins } from './components/Twins'
@@ -140,9 +139,9 @@ export default function App() {
     if (token && child) void sendPractices(token, { childId: child.id, world, answers })
     // A world with levels moves up after a practice that went well, and down, quietly, after a hard one.
     let levelUp: number | undefined
-    if (world === 'spell') {
+    if (hasLevels(world)) {
       const before = levelOf(world, child?.id ?? null)
-      const after = levelAfter(before, answers, SPELL_MAX_LEVEL)
+      const after = levelAfter(before, answers, maxLevel(world))
       saveLevel(world, child?.id ?? null, after)
       if (after > before) levelUp = after
     }
@@ -239,7 +238,7 @@ export default function App() {
       screen.world === 'listen' ? (
         <Practice key={run.current} onDone={finish('listen')} weights={screen.weights} />
       ) : screen.world === 'twins' ? (
-        <Twins key={run.current} onDone={finish('twins')} weights={screen.weights} />
+        <Twins key={run.current} onDone={finish('twins')} weights={screen.weights} level={levelOf('twins', child?.id ?? null)} />
       ) : screen.world === 'blend' ? (
         <Blend key={run.current} onDone={finish('blend')} />
       ) : screen.world === 'read' ? (
@@ -247,7 +246,7 @@ export default function App() {
       ) : screen.world === 'story' ? (
         <StoryTime key={run.current} story={screen.story!} onDone={finish('story')} />
       ) : screen.world === 'write' ? (
-        <Write key={run.current} onDone={finish('write')} />
+        <Write key={run.current} onDone={finish('write')} level={levelOf('write', child?.id ?? null)} />
       ) : (
         <Spell key={run.current} onDone={finish('spell')} weights={screen.weights} level={levelOf('spell', child?.id ?? null)} />
       )
@@ -289,7 +288,7 @@ export default function App() {
             <button key={w.id} type="button" className="world" onClick={() => start(w.id)}>
               <span className="world-sample" aria-hidden="true">{w.sample}</span>
               <span className="world-title">{w.title}</span>
-              {w.id === 'spell' && <span className="world-level">שָׁלָב {levelOf('spell', child?.id ?? null)}</span>}
+              {hasLevels(w.id) && <span className="world-level">שָׁלָב {levelOf(w.id, child?.id ?? null)}</span>}
             </button>
           ))}
         </div>

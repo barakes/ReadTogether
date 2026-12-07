@@ -7,15 +7,32 @@ import { share, type Weights } from './plan'
 
 export interface TwinRound {
   word: Word
-  /** The two look-alike letters, in the order shown. */
-  options: [string, string]
+  /** The look-alike letters, in the order shown. */
+  options: string[]
 }
 
 const pairOf = (word: Word) => PAIRS.find((p) => p.id === word.pair)!
 
-export function makeTwinRound(word: Word, random: Random): TwinRound {
-  const [a, b] = pairOf(word).letters
-  return { word, options: random() < 0.5 ? [a, b] : [b, a] }
+/** From level 2, every letter that looks like the pair: ד / ר / ך, ה / ח / ת, ו / ן / ז / י, ב / כ / פ. */
+export const LOOK_ALIKE: Record<string, string[]> = {
+  'dalet-resh': ['ד', 'ר', 'ך'],
+  'he-het': ['ה', 'ח', 'ת'],
+  'vav-nun': ['ו', 'ן', 'ז', 'י'],
+  'bet-kaf': ['ב', 'כ', 'פ'],
+}
+
+/** What each level shows. */
+export const twinShowsPicture = (level: number) => level < 3
+export const twinShowsNiqqud = (level: number) => level < 4
+
+export function makeTwinRound(word: Word, random: Random, level = 1): TwinRound {
+  const letters = level >= 2 ? LOOK_ALIKE[word.pair] : pairOf(word).letters
+  const options = [...letters]
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[options[i], options[j]] = [options[j], options[i]]
+  }
+  return { word, options }
 }
 
 /** How many words a practice asks. */
@@ -27,7 +44,7 @@ export const TWIN_ROUNDS = 8
  * between its two letters (so both are asked about). The same word comes again only once all
  * the pair's words for that letter were used. The order is mixed.
  */
-export function makeTwinSession(random: Random, weights?: Weights): TwinRound[] {
+export function makeTwinSession(random: Random, weights?: Weights, level = 1): TwinRound[] {
   const counts = weights
     ? share(TWIN_ROUNDS, PAIRS.map((p) => `pair:${p.id}`), weights, 1)
     : Object.fromEntries(PAIRS.map((p) => [`pair:${p.id}`, 2]))
@@ -49,5 +66,5 @@ export function makeTwinSession(random: Random, weights?: Weights): TwinRound[] 
     const j = Math.floor(random() * (i + 1))
     ;[chosen[i], chosen[j]] = [chosen[j], chosen[i]]
   }
-  return chosen.map((w) => makeTwinRound(w, random))
+  return chosen.map((w) => makeTwinRound(w, random, level))
 }

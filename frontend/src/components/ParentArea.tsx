@@ -3,8 +3,7 @@ import { Account } from './Account'
 import { skill } from '../content/skills'
 import { type SkillStats, loadSessions, practicesBy, sessionsOf, skillStats, stillHard } from '../engine/progress'
 import { TEXT_SIZES, type TextSize } from '../engine/settings'
-import { levelOf, saveLevel } from '../engine/levels'
-import { SPELL_LEVELS } from '../engine/spelling'
+import { LEVELS, levelOf, saveLevel } from '../engine/levels'
 import { type Child, type Summary, savedToken, summary } from '../engine/api'
 import type { ThemeId, WorldId } from '../themes/themes'
 
@@ -29,7 +28,8 @@ interface Props {
  */
 export function ParentArea({ theme, child, onPickChild, onChildren, textSize, onTextSize, onChangeFriend, onBack }: Props) {
   const childId = child?.id ?? null
-  const [spellLevel, setSpellLevel] = useState(() => levelOf('spell', childId))
+  // The level of each world with levels, for this child.
+  const [levels, setLevels] = useState(() => Object.fromEntries(Object.keys(LEVELS).map((w) => [w, levelOf(w, childId)])))
   const sessions = useMemo(() => sessionsOf(loadSessions(), childId), [childId])
   const weekAgo = useMemo(() => new Date(Date.now() - 7 * DAY), [])
 
@@ -110,6 +110,33 @@ export function ParentArea({ theme, child, onPickChild, onChildren, textSize, on
       <Account theme={theme} onPickChild={onPickChild} onChildren={onChildren} />
 
       <section className="panel">
+        <h2>שלבים</h2>
+        <p className="hint">השלב עולה לבד אחרי תרגול שהלך טוב, ויורד בשקט אחרי תרגול קשה. אפשר גם לבחור כאן.</p>
+        {Object.entries(LEVELS).map(([world, labels]) => (
+          <div className="setting" key={world}>
+            <span id={`level-${world}`}>{WORLD_NAMES[world as WorldId]}</span>
+            <div className="choices" role="radiogroup" aria-labelledby={`level-${world}`}>
+              {labels.map((label, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  role="radio"
+                  aria-checked={levels[world] === i + 1}
+                  className={levels[world] === i + 1 ? 'choice on' : 'choice'}
+                  onClick={() => {
+                    saveLevel(world, childId, i + 1)
+                    setLevels({ ...levels, [world]: i + 1 })
+                  }}
+                >
+                  {i + 1}. {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="panel">
         <h2>הגדרות</h2>
         <div className="setting">
           <span id="size-label">גודל האותיות</span>
@@ -127,27 +154,6 @@ export function ParentArea({ theme, child, onPickChild, onChildren, textSize, on
               </button>
             ))}
           </div>
-        </div>
-        <div className="setting">
-          <span id="spell-level-label">השלב ב"בלשי כתיב"</span>
-          <div className="choices" role="radiogroup" aria-labelledby="spell-level-label">
-            {SPELL_LEVELS.map((label, i) => (
-              <button
-                key={i}
-                type="button"
-                role="radio"
-                aria-checked={spellLevel === i + 1}
-                className={spellLevel === i + 1 ? 'choice on' : 'choice'}
-                onClick={() => {
-                  saveLevel('spell', childId, i + 1)
-                  setSpellLevel(i + 1)
-                }}
-              >
-                {i + 1}. {label}
-              </button>
-            ))}
-          </div>
-          <p className="hint">השלב עולה לבד אחרי תרגול שהלך טוב, ויורד בשקט אחרי תרגול קשה. אפשר גם לבחור כאן.</p>
         </div>
         <button type="button" className="choice" onClick={onChangeFriend}>להחליף חבר</button>
       </section>

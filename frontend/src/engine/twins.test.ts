@@ -53,3 +53,15 @@ describe('a practice', () => {
     }
   })
 })
+
+describe('twins: levels', () => {
+  it('level 1: the two letters of the pair; from level 2: every look-alike, always with the right one', async () => {
+    const { makeTwinSession, LOOK_ALIKE } = await import('./twins')
+    const { seeded } = await import('./listenAndPick')
+    for (const r of makeTwinSession(seeded(2), undefined, 1)) expect(r.options).toHaveLength(2)
+    for (const r of makeTwinSession(seeded(2), undefined, 2)) {
+      expect([...r.options].sort()).toEqual([...LOOK_ALIKE[r.word.pair]].sort())
+      expect(r.options).toContain(r.word.letter)
+    }
+  })
+})

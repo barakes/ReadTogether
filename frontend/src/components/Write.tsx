@@ -1,15 +1,17 @@
 import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type TraceLetter, exampleWords } from '../content/writing'
 import type { Word } from '../content/twins'
-import { GRID, type Mask, emptyMask, makeWriteSession, paintLine, score, verdict, writeSkill } from '../engine/trace'
+import { GRID, type Mask, type Stroke, emptyMask, fitTo, makeWriteSession, paintLine, score, verdict, writeSkill } from '../engine/trace'
 import { playLetter, playWord, say } from '../engine/voice'
 import { Helper } from '../themes/Helper'
 import type { Answer } from '../engine/progress'
 import type { Mood } from '../themes/Owl'
 
 const MAX_TRIES = 3
-/** How thick the finger's line is, in grid cells (out of GRID): thick, so a child's line covers the letter. */
-const FINGER = 2.4
+/** How thick the finger's line is, in grid cells (out of GRID). */
+const FINGER = 1.8
+/** From memory (level 3): how long the letter shows before it's hidden, in ms. */
+const PEEK_MS = 1800
 const FONT = '"Noto Sans Hebrew", sans-serif'
 
 const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
@@ -30,20 +32,31 @@ function letterMask(letter: string): Mask {
   return mask
 }
 
-function drawLetter(ctx: CanvasRenderingContext2D, letter: string, size: number, color: string) {
-  ctx.fillStyle = color
+function drawLetter(ctx: CanvasRenderingContext2D, letter: string, size: number, color: string, outline = false) {
   ctx.font = `600 ${size * 0.78}px ${FONT}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
+  if (outline) {
+    // Only the letter's edge, dashed: the child sees where it goes, but has to make the line themselves.
+    ctx.strokeStyle = color
+    ctx.lineWidth = size / 160
+    ctx.setLineDash([size / 60, size / 70])
+    ctx.strokeText(letter, size / 2, size * 0.5)
+    ctx.setLineDash([])
+    return
+  }
+  ctx.fillStyle = color
   ctx.fillText(letter, size / 2, size * 0.5)
 }
 
 /**
- * "Writing": the letter is shown big and pale on a board; the child goes over it with a finger.
+ * "Writing": the letter is shown big on a board; the child writes it with a finger.
+ * Level 1: over the whole letter, pale. Level 2: only its dashed edge. Level 3: it shows for a moment and is hidden,
+ * and the child writes it from memory, anywhere on the board and any size: only the shape is checked.
  * When enough of it is covered, it fills with colour, its name is said, and a word with it is shown.
  * A scribble isn't scolded: the board clears and the child tries again. After three tries it's shown, and on to the next.
  */
-export function Write({ onDone }: { onDone: (answers: Answer[]) => void }) {
+export function Write({ onDone, level = 1 }: { onDone: (answers: Answer[]) => void; level?: number }) {
   const letters = useMemo(() => makeWriteSession(Math.random), [])
   const [index, setIndex] = useState(0)
   const [tries, setTries] = useState(1)
@@ -51,12 +64,14 @@ export function Write({ onDone }: { onDone: (answers: Answer[]) => void }) {
   const [example, setExample] = useState<Word | null>(null)
   const [answers, setAnswers] = useState<Answer[]>([])
   const [fontReady, setFontReady] = useState(false)
+  const [hidden, setHidden] = useState(false)
+  const fromMemory = level >= 3
   const current: TraceLetter = letters[index]
   const mood: Mood = solved ? 'cheering' : 'listening'
 
   const canvas = useRef<HTMLCanvasElement>(null)
   const drawing = useRef<Mask>(emptyMask())
-  const strokes = useRef<{ x: number; y: number }[][]>([])
+  const strokes = useRef<Stroke[]>([])
   const last = useRef<{ x: number; y: number } | null>(null)
   const target = useRef<Mask>(emptyMask())
 
@@ -69,14 +84,20 @@ export function Write({ onDone }: { onDone: (answers: Answer[]) => void }) {
   }, [])
 
   const paintBoard = useCallback(
-    (filled: boolean) => {
+    (filled: boolean, hide = false) => {
       const c = canvas.current
       if (!c) return
       const ctx = c.getContext('2d')!
       const size = c.width
       ctx.clearRect(0, 0, size, size)
-      drawLetter(ctx, current.letter, size, filled ? cssVar('--accent') : cssVar('--guide'))
-      if (filled) return
+      if (filled && fromMemory) {
+        // From memory, the child's own letter is what's coloured in, wherever it was written.
+      } else if (filled) {
+        drawLetter(ctx, current.letter, size, cssVar('--accent'))
+        return
+      } else if (!hide) {
+        drawLetter(ctx, current.letter, size, level === 2 ? cssVar('--muted') : cssVar('--guide'), level === 2)
+      }
       ctx.strokeStyle = cssVar('--accent')
       ctx.lineWidth = (size / GRID) * FINGER * 1.5
       ctx.lineCap = 'round'
@@ -88,15 +109,28 @@ export function Write({ onDone }: { onDone: (answers: Answer[]) => void }) {
         ctx.stroke()
       }
     },
-    [current],
+    [current, level, fromMemory],
   )
 
-  const clear = useCallback(() => {
-    drawing.current = emptyMask()
-    strokes.current = []
-    last.current = null
-    paintBoard(false)
-  }, [paintBoard])
+  const clear = useCallback(
+    (hide = false) => {
+      drawing.current = emptyMask()
+      strokes.current = []
+      last.current = null
+      paintBoard(false, hide)
+    },
+    [paintBoard],
+  )
+
+  // From memory: the letter shows for a moment, then the board is empty.
+  const peek = useCallback(() => {
+    setHidden(false)
+    clear(false)
+    return window.setTimeout(() => {
+      setHidden(true)
+      clear(true)
+    }, PEEK_MS)
+  }, [clear])
 
   // Each new letter: a clean board, and its name said.
   useEffect(() => {
@@ -105,14 +139,17 @@ export function Write({ onDone }: { onDone: (answers: Answer[]) => void }) {
     setTries(1)
     setSolved(false)
     setExample(null)
-    clear()
+    let timer = 0
+    if (fromMemory) timer = peek()
+    else clear()
     let gone = false
     if (index === 0) say('trace').then((whole) => whole && !gone && playLetter(current))
     else void playLetter(current)
     return () => {
       gone = true
+      window.clearTimeout(timer)
     }
-  }, [index, current, fontReady, clear])
+  }, [index, current, fontReady, clear, fromMemory, peek])
 
   function point(e: PointerEvent<HTMLCanvasElement>) {
     const box = e.currentTarget.getBoundingClientRect()
@@ -126,7 +163,7 @@ export function Write({ onDone }: { onDone: (answers: Answer[]) => void }) {
     last.current = p
     strokes.current.push([p])
     paintLine(drawing.current, p.x, p.y, p.x, p.y, FINGER)
-    paintBoard(false)
+    paintBoard(false, hidden)
   }
 
   function move(e: PointerEvent<HTMLCanvasElement>) {
@@ -135,13 +172,14 @@ export function Write({ onDone }: { onDone: (answers: Answer[]) => void }) {
     paintLine(drawing.current, last.current.x, last.current.y, p.x, p.y, FINGER)
     strokes.current[strokes.current.length - 1].push(p)
     last.current = p
-    paintBoard(false)
+    paintBoard(false, hidden)
   }
 
   function up() {
     if (!last.current || solved) return
     last.current = null
-    const v = verdict(score(target.current, drawing.current))
+    const mine = fromMemory ? fitTo(strokes.current, target.current, FINGER) : drawing.current
+    const v = verdict(score(target.current, mine))
     if (v === 'done') finish(tries)
     else if (v === 'scribble') again()
   }
@@ -152,13 +190,31 @@ export function Write({ onDone }: { onDone: (answers: Answer[]) => void }) {
       return
     }
     setTries(tries + 1)
-    clear()
+    // From memory, a new try shows the letter again for a moment.
+    if (fromMemory) peek()
+    else clear()
     void say('tryAgain')
   }
 
   function finish(triesNow: number) {
     setSolved(true)
     paintBoard(true)
+    if (fromMemory) {
+      // Their own letter, in colour, and the real one beside it below (the example word shows it).
+      const c = canvas.current
+      const ctx = c?.getContext('2d')
+      if (c && ctx) {
+        ctx.strokeStyle = cssVar('--accent')
+        ctx.lineWidth = (c.width / GRID) * FINGER * 1.5
+        ctx.lineCap = 'round'
+        ctx.lineJoin = 'round'
+        for (const stroke of strokes.current) {
+          ctx.beginPath()
+          stroke.forEach((p, i) => (i ? ctx.lineTo((p.x * c.width) / GRID, (p.y * c.width) / GRID) : ctx.moveTo((p.x * c.width) / GRID, (p.y * c.width) / GRID)))
+          ctx.stroke()
+        }
+      }
+    }
     const words = exampleWords(current)
     const word = words[Math.floor(Math.random() * words.length)]
     setExample(word)
@@ -197,9 +253,16 @@ export function Write({ onDone }: { onDone: (answers: Answer[]) => void }) {
             <span aria-hidden="true">{example.picture}</span> {example.text}
           </p>
         ) : (
-          <button type="button" className="big small secondary" onClick={again}>
-            <span aria-hidden="true">🧽</span> לִמְחֹק
-          </button>
+          <div className="row">
+            <button type="button" className="big small secondary" onClick={again}>
+              <span aria-hidden="true">🧽</span> לִמְחֹק
+            </button>
+            {fromMemory && hidden && (
+              <button type="button" className="big small secondary" onClick={() => void peek()}>
+                <span aria-hidden="true">👀</span> לְהָצִיץ
+              </button>
+            )}
+          </div>
         )}
       </div>
     </main>
