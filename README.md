@@ -117,7 +117,10 @@ For parents, in Hebrew: [the privacy page](https://korim-beyachad.onrender.com/p
   letter by letter, the outbox.
 - **Backend (JUnit 5 + Testcontainers, 30 tests):** the whole API against a real PostgreSQL, the mastery
   calculation, the rate limiter.
-- **CI:** GitHub Actions runs both on every push.
+- **Browser (Playwright, 6 tests):** the built app in Chromium on a tablet-sized screen, used as a child and a parent
+  would: pick a friend, play a world to its sticker (it stays in the album after a reload), move up a level, get help
+  syllable by syllable, open the parent area only by holding, and keep working offline after the first visit.
+- **CI:** GitHub Actions runs all three on every push.
 
 ## Run it
 
@@ -126,6 +129,7 @@ cd frontend
 npm install
 npm run dev      # http://localhost:5173 (calls to /api go to the server on :8080)
 npm test
+npm run e2e      # browser tests (the first time: npx playwright install chromium)
 ```
 
 ```bash

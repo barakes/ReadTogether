@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "audio": "node scripts/make-audio.ts"
+    "audio": "node scripts/make-audio.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/fredoka": "^5.3.0",
@@ -18,6 +19,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
