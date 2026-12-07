@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { blankIndex, letters } from '../content/twins'
+import { blankIndex, letters, plainParts } from '../content/twins'
 import { makeTwinSession, twinShowsNiqqud, twinShowsPicture } from '../engine/twins'
-import { withoutNiqqud } from '../content/spelling'
 import { playWord, say } from '../engine/voice'
 import { Helper } from '../themes/Helper'
 import type { Mood } from '../themes/Owl'
@@ -23,6 +22,7 @@ export function Twins({ onDone, weights, level = 1 }: { onDone: (answers: Answer
   const round = rounds[index]
   const parts = letters(round.word.text)
   const blank = blankIndex(round.word)
+  const plain = plainParts(round.word)
   const solved = mood === 'cheering'
 
   useEffect(() => {
@@ -81,7 +81,7 @@ export function Twins({ onDone, weights, level = 1 }: { onDone: (answers: Answer
           i === blank ? (
             <span key={i} className={solved ? 'gap filled' : 'gap'}>{solved ? part : ''}</span>
           ) : (
-            <span key={i}>{twinShowsNiqqud(level) || solved ? part : withoutNiqqud(part)}</span>
+            <span key={i}>{twinShowsNiqqud(level) || solved ? part : plain[i]}</span>
           ),
         )}
       </p>

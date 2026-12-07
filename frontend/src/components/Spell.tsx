@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { blankAt, withoutNiqqud } from '../content/spelling'
-import { letters } from '../content/twins'
+import { blankAt } from '../content/spelling'
+import { letters, plainParts } from '../content/twins'
 import type { Weights } from '../engine/plan'
 import type { Answer } from '../engine/progress'
 import { makeSpellSession, showsNiqqud, showsPicture, spellSkill } from '../engine/spelling'
@@ -70,7 +70,8 @@ export function Spell({ onDone, weights, level }: { onDone: (answers: Answer[]) 
   }
 
   const filled = (i: number) => solved || round.blanks.indexOf(i) < step
-  const shown = (part: string) => (showsNiqqud(level) || solved ? part : withoutNiqqud(part))
+  const plain = plainParts(round.word)
+  const shown = (i: number) => (showsNiqqud(level) || solved ? parts[i] : plain[i])
 
   return (
     <main className="practice">
@@ -82,13 +83,13 @@ export function Spell({ onDone, weights, level }: { onDone: (answers: Answer[]) 
         <span aria-hidden="true">{showsPicture(level) || solved ? round.word.picture : '🔊'}</span>
       </button>
       <p className="word" aria-label={solved ? round.word.text : 'מילה עם אות חסרה'}>
-        {parts.map((part, i) =>
+        {parts.map((_, i) =>
           round.blanks.includes(i) ? (
             <span key={i} className={filled(i) ? 'gap filled' : i === round.blanks[step] ? 'gap now' : 'gap'}>
-              {filled(i) ? shown(part) : ''}
+              {filled(i) ? shown(i) : ''}
             </span>
           ) : (
-            <span key={i}>{shown(part)}</span>
+            <span key={i}>{shown(i)}</span>
           ),
         )}
       </p>

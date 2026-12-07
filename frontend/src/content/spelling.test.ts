@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BLEND_WORDS } from './blend'
 import { GROUPS, SPELL_WORDS, blankAt, groupOf, withoutNiqqud } from './spelling'
-import { WORDS, letters } from './twins'
+import { WORDS, letters, plainParts } from './twins'
 
 describe('spelling detectives: the words', () => {
   it('every blank is a letter that sounds like another, and its tile is one of its group', () => {
@@ -28,7 +28,21 @@ describe('spelling detectives: the words', () => {
     for (const w of SPELL_WORDS) {
       const other = [...WORDS, ...BLEND_WORDS].find((o) => o.id === w.id)
       if (other) expect(other.text, w.id).toBe(w.text)
+      // One audio file: it has to be made from the same spoken text in every world.
+      const twin = WORDS.find((o) => o.id === w.id)
+      if (twin) expect(twin.say, w.id).toBe(w.say)
     }
+  })
+
+  it('without niqqud: each word is its plain spelling, split letter by letter like the pointed one', () => {
+    for (const word of [...SPELL_WORDS, ...WORDS]) {
+      const pieces = plainParts(word)
+      expect(pieces, word.id).toHaveLength(letters(word.text).length)
+      expect(pieces.join(''), word.id).toBe(word.plain ?? withoutNiqqud(word.text))
+      pieces.forEach((piece, i) => expect(piece[0], `${word.id} ${i}`).toBe(letters(word.text)[i][0]))
+    }
+    expect(plainParts({ text: 'טָוָס', plain: 'טווס' })).toEqual(['ט', 'וו', 'ס'])
+    expect(plainParts({ text: 'עִתּוֹן', plain: 'עיתון' })).toEqual(['עי', 'ת', 'ו', 'ן'])
   })
 
   it('each letter of each word has its niqqud (except silent and vowel letters)', () => {

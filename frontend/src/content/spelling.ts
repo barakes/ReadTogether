@@ -54,13 +54,18 @@ export interface SpellWord {
   picture: string
   /** Which letters (places in letters(text)) can be the missing one: every letter that sounds like another. */
   blanks: number[]
+  /** How it's written without niqqud, when that isn't just the letters (טָוָס → טווס). See twins.ts. */
+  plain?: string
+  /** What the voice is given instead of the text, when it says the text wrong. */
+  say?: string
 }
 
-const w = (id: string, text: string, picture: string): SpellWord => ({
+const w = (id: string, text: string, picture: string, more: { plain?: string; say?: string } = {}): SpellWord => ({
   id,
   text,
   picture,
   blanks: letters(text).flatMap((l, i) => (groupOf(l) ? [i] : [])),
+  ...more,
 })
 
 export const SPELL_WORDS: SpellWord[] = [
@@ -70,11 +75,11 @@ export const SPELL_WORDS: SpellWord[] = [
   w('arye', 'אַרְיֵה', '🦁'),
   w('har', 'הַר', '⛰️'),
   w('achbar', 'עַכְבָּר', '🐭'),
-  w('ozen', 'אֹזֶן', '👂'),
+  w('ozen', 'אֹזֶן', '👂', { plain: 'אוזן' }),
   w('ayin', 'עַיִן', '👁️'),
   w('even', 'אֶבֶן', '🪨'),
   w('anan', 'עָנָן', '☁️'),
-  w('aviron', 'אֲוִירוֹן', '✈️'),
+  w('aviron', 'אֲוִירוֹן', '✈️', { plain: 'אווירון' }),
   w('anavim', 'עֲנָבִים', '🍇'),
   // ח / כ
   w('hatul', 'חָתוּל', '🐱'),
@@ -82,7 +87,7 @@ export const SPELL_WORDS: SpellWord[] = [
   w('halon', 'חַלּוֹן', '🪟'),
   w('mechonit', 'מְכוֹנִית', '🚗'),
   w('halav', 'חָלָב', '🥛'),
-  w('ochel', 'אֹכֶל', '🍽️'),
+  w('ochel', 'אֹכֶל', '🍽️', { plain: 'אוכל' }),
   w('kochav', 'כּוֹכָב', '⭐'),
   // כּ / ק
   w('kadur', 'כַּדּוּר', '⚽'),
@@ -91,10 +96,10 @@ export const SPELL_WORDS: SpellWord[] = [
   w('keshet', 'קֶשֶׁת', '🌈'),
   w('kipod', 'קִיפּוֹד', '🦔'),
   w('kos', 'כּוֹס', '🥤'),
-  w('kise', 'כִּסֵּא', '🪑'),
+  w('kise', 'כִּסֵּא', '🪑', { plain: 'כיסא' }),
   w('tik', 'תִּיק', '🎒'),
   // ט / ת
-  w('tavas', 'טָוָס', '🦚'),
+  w('tavas', 'טָוָס', '🦚', { plain: 'טווס', say: 'טווס' }),
   w('tut', 'תּוּת', '🍓'),
   w('tabaat', 'טַבַּעַת', '💍'),
   w('tapuz', 'תַּפּוּז', '🍊'),
@@ -110,10 +115,10 @@ export const SPELL_WORDS: SpellWord[] = [
   // ס / שׂ
   w('sus', 'סוּס', '🐴'),
   w('smicha', 'שְׂמִיכָה', '🛏️'),
-  w('savta', 'סַבְתָּא', '👵'),
+  w('savta', 'סַבְתָּא', '👵', { say: 'סבתא' }),
   w('sefer', 'סֵפֶר', '📖'),
   w('sira', 'סִירָה', '⛵'),
-  w('misparayim', 'מִסְפָּרַיִם', '✂️'),
+  w('misparayim', 'מִסְפָּרַיִם', '✂️', { plain: 'מספריים' }),
 ]
 
 /** The letter that's missing at a blank, and its group. */
