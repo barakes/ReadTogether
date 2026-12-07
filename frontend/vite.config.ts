@@ -29,7 +29,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,png,mp3}'],
         // The server's answers are never kept: they must be fresh, and they belong to one signed-in parent.
-        navigateFallbackDenylist: [/^\/api\//],
+        // The privacy page is a page of its own, not the app.
+        navigateFallbackDenylist: [/^\/api\//, /^\/privacy\.html$/],
       },
     }),
   ],

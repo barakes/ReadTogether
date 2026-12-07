@@ -200,6 +200,9 @@ export function ParentArea({ theme, child, onPickChild, onChildren, textSize, on
           תקשורת.
         </p>
         <p>בלי חשבון, כל מה שמוצג כאן שמור רק במכשיר הזה. עם חשבון נשמרים גם בשרת רק המייל שלכם, כינוי לילד והתשובות בתרגול. לא נאסף שם מלא, לא קול ולא שום פרט מזהה על הילד.</p>
+        <p>
+          <a href="/privacy.html">כל הפרטים: מה נשמר, איפה ואיך מוחקים</a>
+        </p>
       </section>
     </main>
   )

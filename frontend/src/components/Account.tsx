@@ -203,7 +203,10 @@ export function Account({ theme, onPickChild, onChildren }: Props) {
   return (
     <section className="panel">
       <h2>{mode === 'in' ? 'כניסה לחשבון' : 'פתיחת חשבון'}</h2>
-      <p>לא חובה. עם חשבון, התרגולים נשמרים גם בשרת, ואפשר לראות אותם ממכשיר אחר.</p>
+      <p>
+        לא חובה. עם חשבון, התרגולים נשמרים גם בשרת, ואפשר לראות אותם ממכשיר אחר.{' '}
+        <a href="/privacy.html">מה נשמר?</a>
+      </p>
       <form className="account-form" onSubmit={submit} noValidate>
         <label>
           מייל

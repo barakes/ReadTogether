@@ -99,6 +99,8 @@ flowchart LR
 
 ## Privacy and security
 
+For parents, in Hebrew: [the privacy page](https://korim-beyachad.onrender.com/privacy.html) (what's kept, where, and how to delete it).
+
 - **A child is a nickname** and a chosen friend: no name, age, photo or voice. Nothing is recorded; in "read
   aloud" the parent is the judge, not a microphone.
 - **Passwords:** BCrypt. A wrong password and an unknown email take the same time and get the same 401.
