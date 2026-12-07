@@ -7,6 +7,9 @@ import { ReadAloud } from './components/ReadAloud'
 import { StoryTime } from './components/StoryTime'
 import { Write } from './components/Write'
 import { Spell } from './components/Spell'
+import { OrderStory } from './components/OrderStory'
+import { nextSequence } from './engine/order'
+import type { SequenceStory } from './content/sequences'
 import { hasLevels, levelAfter, levelOf, maxLevel, saveLevel } from './engine/levels'
 import { FRIEND_PREFIX, nextStory } from './engine/stories'
 import type { Story } from './content/stories'
@@ -25,7 +28,7 @@ type Screen =
   | { name: 'who' }
   | { name: 'home' }
   | { name: 'parent' }
-  | { name: 'play'; world: WorldId; weights?: Weights; story?: Story }
+  | { name: 'play'; world: WorldId; weights?: Weights; story?: Story; sequence?: SequenceStory }
   | { name: 'loading'; world: WorldId }
   | { name: 'done'; world: WorldId; answers: Answer[]; levelUp?: number }
   | { name: 'album' }
@@ -38,6 +41,7 @@ const WORLDS: { id: WorldId; title: string; sample: string }[] = [
   { id: 'story', title: 'סִפּוּרִים', sample: 'בָּא.' },
   { id: 'write', title: 'כּוֹתְבִים', sample: '✍️' },
   { id: 'spell', title: 'בַּלָּשֵׁי כְּתִיב', sample: 'א ע' },
+  { id: 'order', title: 'סַדְּרוּ אֶת הַסִּפּוּר', sample: '1 2 3' },
 ]
 
 export default function App() {
@@ -105,6 +109,11 @@ export default function App() {
     prepareSounds()
     const mine = ++run.current
     const token = savedToken()
+    if (world === 'order') {
+      // Like a story: chosen once, when the world is opened.
+      setScreen({ name: 'play', world, sequence: nextSequence(sessionsOf(loadSessions(), child?.id ?? null), Math.random) })
+      return
+    }
     if (world === 'story') {
       // The story is chosen once, when the world is opened, so it stays the same until it's read to the end.
       setScreen({ name: 'play', world, story: nextStory(sessionsOf(loadSessions(), child?.id ?? null), FRIEND_PREFIX[current.id]) })
@@ -247,8 +256,10 @@ export default function App() {
         <StoryTime key={run.current} story={screen.story!} onDone={finish('story')} />
       ) : screen.world === 'write' ? (
         <Write key={run.current} onDone={finish('write')} level={levelOf('write', child?.id ?? null)} />
-      ) : (
+      ) : screen.world === 'spell' ? (
         <Spell key={run.current} onDone={finish('spell')} weights={screen.weights} level={levelOf('spell', child?.id ?? null)} />
+      ) : (
+        <OrderStory key={run.current} story={screen.sequence!} level={levelOf('order', child?.id ?? null)} onDone={finish('order')} />
       )
     page = (
       <>

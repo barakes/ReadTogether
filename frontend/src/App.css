@@ -1292,3 +1292,131 @@ button {
 .panel .setting .hint {
   margin: 6px 0 0;
 }
+
+/* --- Put the story in order --- */
+
+/* The mixed-up cards: story cards on the table, each a tile with its sentence. */
+.seq-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: min(720px, 100%);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 14px;
+}
+
+.seq-card {
+  --edge: 5px;
+  position: relative;
+  width: 100%;
+  min-height: 86px;
+  padding: 12px 54px 12px 14px;
+  border-radius: 18px;
+  border: 3px solid var(--tile-edge);
+  background: var(--tile);
+  box-shadow: 0 var(--edge) 0 var(--tile-edge);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: start;
+  font-family: var(--reading);
+  font-size: calc(21px * var(--scale));
+  line-height: 1.5;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.2s ease;
+}
+
+.seq-card:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--tile-edge);
+}
+
+/* Its number, once placed: a round badge at the start of the card. */
+.seq-number {
+  position: absolute;
+  inset-inline-start: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px dashed var(--tile-edge);
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.seq-card.placed .seq-number {
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* In its right place after a check: it stays, in the world's colour. */
+.seq-card.fixed {
+  border-color: var(--accent-edge);
+  box-shadow: 0 var(--edge) 0 var(--accent-edge);
+  cursor: default;
+}
+
+.seq-picture {
+  font-size: 30px;
+  line-height: 1;
+}
+
+/* The story in order, to tell. */
+.seq-story {
+  width: min(680px, 100%);
+  margin: 0;
+  padding-inline-start: 1.6em;
+  display: grid;
+  gap: 8px;
+  font-family: var(--reading);
+  font-size: calc(21px * var(--scale));
+  line-height: 1.5;
+}
+
+.seq-titles {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.seq-titles h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.seq-titles .big {
+  font-family: var(--reading);
+}
+
+.seq-titles .big.faded {
+  opacity: 0.3;
+}
+
+.seq-titles .big.chosen {
+  border-color: var(--accent-edge);
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: 0 5px 0 var(--accent-edge);
+  opacity: 1;
+}
+
+.seq-why {
+  margin: 0;
+  font-family: var(--reading);
+  font-size: calc(20px * var(--scale));
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.seq-homework {
+  margin: 0;
+  font-family: var(--reading);
+  font-size: 28px;
+  font-weight: 600;
+  word-spacing: 0.4em;
+}

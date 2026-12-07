@@ -16,6 +16,9 @@ describe('skills', () => {
       'read:sentence',
       ...TRACE_LETTERS.map((l) => `write:${l.pair}`),
       ...GROUPS.map((g) => `spell:${g.id}`),
+      'story:order',
+      'story:retell',
+      'story:title',
     ]
     const known = new Set(SKILLS.map((s) => s.id))
     for (const id of reported) expect(known.has(id), id).toBe(true)

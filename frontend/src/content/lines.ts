@@ -15,4 +15,7 @@ export const LINES = {
   trace: { file: 'line-trace', text: 'עִקְבוּ אַחֲרֵי הָאוֹת בָּאֶצְבַּע' },
   tryAgain: { file: 'line-try-again', text: 'בּוֹאוּ נְנַסֶּה שׁוּב' },
   spell: { file: 'line-spell', text: 'אֵיזוֹ אוֹת כּוֹתְבִים כָּאן?' },
+  order: { file: 'line-order', text: 'סַדְּרוּ אֶת הַסִּפּוּר' },
+  tell: { file: 'line-tell', text: 'עַכְשָׁו סַפְּרוּ אֶת הַסִּפּוּר' },
+  title: { file: 'line-title', text: 'אֵיזוֹ כּוֹתֶרֶת מַתְאִימָה?' },
 } as const
