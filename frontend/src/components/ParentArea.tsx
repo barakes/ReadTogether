@@ -3,11 +3,14 @@ import { Account } from './Account'
 import { skill } from '../content/skills'
 import { type SkillStats, loadSessions, practicesBy, sessionsOf, skillStats, stillHard } from '../engine/progress'
 import { TEXT_SIZES, type TextSize } from '../engine/settings'
-import { LEVELS, levelOf, saveLevel } from '../engine/levels'
+import { levelOf, saveLevel } from '../engine/levels'
+import { GROUPS, WORLD_IDS } from '../worlds/ids'
+import { WORLDS } from '../worlds/registry'
+import { hiddenWorlds, saveHidden, toggled } from '../worlds/shown'
 import { type Child, type Summary, savedToken, summary } from '../engine/api'
 import type { ThemeId, WorldId } from '../themes/themes'
 
-const WORLD_NAMES: Record<WorldId, string> = { listen: 'שומעים ובוחרים', twins: 'תאומים', blend: 'מחברים', read: 'קוראים בקול', story: 'סיפורים', write: 'כותבים', spell: 'בלשי כתיב', order: 'סדרו את הסיפור', match: 'מתחברים' }
+const WORLD_NAMES = Object.fromEntries(WORLDS.map((w) => [w.id, w.parentName])) as Record<WorldId, string>
 const DAY = 24 * 60 * 60 * 1000
 
 interface Props {
@@ -29,7 +32,8 @@ interface Props {
 export function ParentArea({ theme, child, onPickChild, onChildren, textSize, onTextSize, onChangeFriend, onBack }: Props) {
   const childId = child?.id ?? null
   // The level of each world with levels, for this child.
-  const [levels, setLevels] = useState(() => Object.fromEntries(Object.keys(LEVELS).map((w) => [w, levelOf(w, childId)])))
+  const [levels, setLevels] = useState(() => Object.fromEntries(WORLDS.map((w) => [w.id, levelOf(w.id, childId)])))
+  const [hidden, setHidden] = useState(() => hiddenWorlds(childId))
   const sessions = useMemo(() => sessionsOf(loadSessions(), childId), [childId])
   const weekAgo = useMemo(() => new Date(Date.now() - 7 * DAY), [])
 
@@ -110,9 +114,36 @@ export function ParentArea({ theme, child, onPickChild, onChildren, textSize, on
       <Account theme={theme} onPickChild={onPickChild} onChildren={onChildren} />
 
       <section className="panel">
+        <h2>מה מוצג לילד</h2>
+        <p className="hint">ילד שמתקשה יכול להתחיל מעולמות מעטים; ילד שקורא טוב, מהקשים יותר. העולמות המוסתרים לא נמחקים.</p>
+        {GROUPS.map((g) => (
+          <div className="setting" key={g.id}>
+            <span id={`shown-${g.id}`}>{g.parentName}</span>
+            <div className="choices" role="group" aria-labelledby={`shown-${g.id}`}>
+              {WORLDS.filter((w) => w.group === g.id).map((w) => (
+                <button
+                  key={w.id}
+                  type="button"
+                  aria-pressed={!hidden.includes(w.id)}
+                  className={hidden.includes(w.id) ? 'choice' : 'choice on'}
+                  onClick={() => {
+                    const next = toggled(hidden, w.id, [...WORLD_IDS])
+                    saveHidden(childId, next)
+                    setHidden(next)
+                  }}
+                >
+                  {hidden.includes(w.id) ? '○' : '✓'} {w.parentName}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="panel">
         <h2>שלבים</h2>
         <p className="hint">השלב עולה לבד אחרי תרגול שהלך טוב, ויורד בשקט אחרי תרגול קשה. אפשר גם לבחור כאן.</p>
-        {Object.entries(LEVELS).map(([world, labels]) => (
+        {WORLDS.filter((w) => w.levels).map(({ id: world, levels: labels = [] }) => (
           <div className="setting" key={world}>
             <span id={`level-${world}`}>{WORLD_NAMES[world as WorldId]}</span>
             <div className="choices" role="radiogroup" aria-labelledby={`level-${world}`}>

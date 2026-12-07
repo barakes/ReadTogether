@@ -2,7 +2,9 @@
 // The exercises are the same in every world; only the wrapping changes.
 
 export type ThemeId = 'animals' | 'sport' | 'space'
-export type WorldId = 'listen' | 'twins' | 'blend' | 'read' | 'story' | 'write' | 'spell' | 'order' | 'match'
+import type { WorldId } from '../worlds/ids'
+
+export type { WorldId }
 
 export interface Theme {
   id: ThemeId

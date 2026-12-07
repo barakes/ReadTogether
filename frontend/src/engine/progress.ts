@@ -1,3 +1,4 @@
+import { WORLD_IDS } from '../worlds/ids'
 import type { WorldId } from '../themes/themes'
 
 // What the child practised, kept on this device (until the server, in week 3).
@@ -80,7 +81,7 @@ export function stillHard(stats: SkillStats[], limit = 2): SkillStats[] {
 
 /** How many practices since `from`, in each world. */
 export function practicesBy(sessions: Session[], from: Date): Record<WorldId, number> {
-  const count: Record<WorldId, number> = { listen: 0, twins: 0, blend: 0, read: 0, story: 0, write: 0, spell: 0, order: 0, match: 0 }
+  const count = Object.fromEntries(WORLD_IDS.map((w) => [w, 0])) as Record<WorldId, number>
   for (const s of sessions) if (new Date(s.at) >= from) count[s.world]++
   return count
 }

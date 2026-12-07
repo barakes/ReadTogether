@@ -1,3 +1,4 @@
+import type { WorldId } from '../worlds/ids'
 import type { Weights } from './plan'
 import type { Answer } from './progress'
 
@@ -81,7 +82,7 @@ export const addChild = (token: string, nickname: string, theme: Child['theme'])
 
 export const deleteChild = (token: string, id: number) => call<void>('DELETE', `/api/children/${id}`, token)
 
-export type PracticeWorld = 'listen' | 'twins' | 'blend' | 'read' | 'story' | 'write' | 'spell' | 'order' | 'match'
+export type PracticeWorld = WorldId
 
 export const savePractice = (token: string, childId: number, world: PracticeWorld, answers: Answer[]) =>
   call<void>('POST', `/api/children/${childId}/practices`, token, { world, answers })

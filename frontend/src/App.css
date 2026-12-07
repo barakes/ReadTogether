@@ -1511,3 +1511,20 @@ button {
     animation: none;
   }
 }
+
+/* --- Home: the worlds in groups --- */
+
+.world-group {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+/* The group's name: a quiet label over its tiles, not a heading that competes with them. */
+.world-group h2 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--muted);
+}

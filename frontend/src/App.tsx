@@ -1,29 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Blend } from './components/Blend'
+import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react'
 import { ParentArea } from './components/ParentArea'
 import { ParentGate } from './components/ParentGate'
-import { Practice } from './components/Practice'
-import { ReadAloud } from './components/ReadAloud'
-import { StoryTime } from './components/StoryTime'
-import { Write } from './components/Write'
-import { Spell } from './components/Spell'
-import { OrderStory } from './components/OrderStory'
-import { Match } from './components/Match'
-import { nextSet } from './engine/matching'
-import type { MatchSet } from './content/matching'
-import { nextSequence } from './engine/order'
-import type { SequenceStory } from './content/sequences'
-import { hasLevels, levelAfter, levelOf, maxLevel, saveLevel } from './engine/levels'
-import { FRIEND_PREFIX, nextStory } from './engine/stories'
-import type { Story } from './content/stories'
-import { Twins } from './components/Twins'
 import { type Child, children as listChildren, plan, saveChildId, savedChildId, savedToken, sendPractices } from './engine/api'
+import { levelAfter, levelOf, saveLevel } from './engine/levels'
 import type { Weights } from './engine/plan'
 import { type Answer, albumSlots, loadSessions, saveSession, sessionsOf, stickersOf } from './engine/progress'
 import { TEXT_SIZES, type TextSize, saveTextSize, savedTextSize } from './engine/settings'
 import { prepareSounds, say, stopSounds } from './engine/voice'
 import { Helper, ThemeContext } from './themes/Helper'
-import { THEMES, type ThemeId, type WorldId, saveTheme, savedTheme } from './themes/themes'
+import { THEMES, type ThemeId, saveTheme, savedTheme } from './themes/themes'
+import { GROUPS, type WorldId } from './worlds/ids'
+import { WORLDS, hasLevels, maxLevel, worldOf } from './worlds/registry'
+import { hiddenWorlds } from './worlds/shown'
 import './App.css'
 
 type Screen =
@@ -31,22 +19,11 @@ type Screen =
   | { name: 'who' }
   | { name: 'home' }
   | { name: 'parent' }
-  | { name: 'play'; world: WorldId; weights?: Weights; story?: Story; sequence?: SequenceStory; matchSet?: MatchSet }
+  | { name: 'play'; world: WorldId; weights?: Weights; chosen?: unknown }
   | { name: 'loading'; world: WorldId }
   | { name: 'done'; world: WorldId; answers: Answer[]; levelUp?: number }
   | { name: 'album' }
 
-const WORLDS: { id: WorldId; title: string; sample: string }[] = [
-  { id: 'listen', title: 'שׁוֹמְעִים וּבוֹחֲרִים', sample: 'בָּ בִּ' },
-  { id: 'twins', title: 'תְּאוֹמִים', sample: 'ד ר' },
-  { id: 'blend', title: 'מְחַבְּרִים', sample: 'בָּ+נָה' },
-  { id: 'read', title: 'קוֹרְאִים בְּקוֹל', sample: 'מָטוֹס' },
-  { id: 'story', title: 'סִפּוּרִים', sample: 'בָּא.' },
-  { id: 'write', title: 'כּוֹתְבִים', sample: '✍️' },
-  { id: 'spell', title: 'בַּלָּשֵׁי כְּתִיב', sample: 'א ע' },
-  { id: 'order', title: 'סַדְּרוּ אֶת הַסִּפּוּר', sample: '1 2 3' },
-  { id: 'match', title: 'מְתַחְבְּרִים', sample: '🕯️—🕎' },
-]
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeId | null>(() => savedTheme())
@@ -109,33 +86,22 @@ export default function App() {
   // Sounds turn on only after a tap, so they're prepared when a world is chosen.
   // A signed-in child's practice leans on what's hard for them: the server's plan for that world.
   // If it doesn't come quickly (no internet, the server waking up), the practice starts without it.
-  const start = (world: WorldId) => {
+  const start = (id: WorldId) => {
     prepareSounds()
     const mine = ++run.current
+    const world = worldOf(id)
+    // A story or a set is chosen once, when the world is opened, so it stays the same to the end.
+    const chosen = world.choose?.({ sessions: sessionsOf(loadSessions(), child?.id ?? null), theme: current.id })
     const token = savedToken()
-    if (world === 'match') {
-      setScreen({ name: 'play', world, matchSet: nextSet(sessionsOf(loadSessions(), child?.id ?? null)) })
+    if (!world.usesPlan || !token || !child) {
+      setScreen({ name: 'play', world: id, chosen })
       return
     }
-    if (world === 'order') {
-      // Like a story: chosen once, when the world is opened.
-      setScreen({ name: 'play', world, sequence: nextSequence(sessionsOf(loadSessions(), child?.id ?? null), Math.random) })
-      return
-    }
-    if (world === 'story') {
-      // The story is chosen once, when the world is opened, so it stays the same until it's read to the end.
-      setScreen({ name: 'play', world, story: nextStory(sessionsOf(loadSessions(), child?.id ?? null), FRIEND_PREFIX[current.id]) })
-      return
-    }
-    if (!token || !child || world === 'blend' || world === 'read' || world === 'write') {
-      setScreen({ name: 'play', world })
-      return
-    }
-    setScreen({ name: 'loading', world })
-    plan(token, child.id, world)
+    setScreen({ name: 'loading', world: id })
+    plan(token, child.id, id)
       .catch((): Weights | undefined => undefined)
       .then((weights) => {
-        if (mine === run.current) setScreen({ name: 'play', world, weights })
+        if (mine === run.current) setScreen({ name: 'play', world: id, weights, chosen })
       })
   }
   const leave = () => {
@@ -172,6 +138,8 @@ export default function App() {
   }
 
   const stickers = stickersOf(loadSessions(), child?.id ?? null)
+  // Read again on every render, so a world hidden in the parent area is gone when the parent comes back.
+  const hidden = hiddenWorlds(child?.id ?? null)
 
   let page
   if (screen.name === 'album') {
@@ -251,26 +219,17 @@ export default function App() {
       </main>
     )
   } else if (screen.name === 'play') {
-    const world =
-      screen.world === 'listen' ? (
-        <Practice key={run.current} onDone={finish('listen')} weights={screen.weights} />
-      ) : screen.world === 'twins' ? (
-        <Twins key={run.current} onDone={finish('twins')} weights={screen.weights} level={levelOf('twins', child?.id ?? null)} />
-      ) : screen.world === 'blend' ? (
-        <Blend key={run.current} onDone={finish('blend')} />
-      ) : screen.world === 'read' ? (
-        <ReadAloud key={run.current} onDone={finish('read')} />
-      ) : screen.world === 'story' ? (
-        <StoryTime key={run.current} story={screen.story!} onDone={finish('story')} />
-      ) : screen.world === 'write' ? (
-        <Write key={run.current} onDone={finish('write')} level={levelOf('write', child?.id ?? null)} />
-      ) : screen.world === 'spell' ? (
-        <Spell key={run.current} onDone={finish('spell')} weights={screen.weights} level={levelOf('spell', child?.id ?? null)} />
-      ) : screen.world === 'order' ? (
-        <OrderStory key={run.current} story={screen.sequence!} level={levelOf('order', child?.id ?? null)} onDone={finish('order')} />
-      ) : (
-        <Match key={run.current} set={screen.matchSet!} level={levelOf('match', child?.id ?? null)} onDone={finish('match')} />
-      )
+    const world = (
+      <PlayWorld
+        key={run.current}
+        element={worldOf(screen.world).play({
+          level: levelOf(screen.world, child?.id ?? null),
+          weights: screen.weights,
+          chosen: screen.chosen,
+          onDone: finish(screen.world),
+        })}
+      />
+    )
     page = (
       <>
         <button type="button" className="back" onClick={leave} aria-label="יציאה מהתרגול, לכל העולמות">
@@ -304,15 +263,24 @@ export default function App() {
         <h1>קוֹרְאִים בְּיַחַד</h1>
         {child && <p className="hello">שָׁלוֹם, {child.nickname}!</p>}
         <p className="subtitle">בְּאֵיזֶה עוֹלָם מְשַׂחֲקִים?</p>
-        <div className="worlds">
-          {WORLDS.map((w) => (
-            <button key={w.id} type="button" className="world" onClick={() => start(w.id)}>
-              <span className="world-sample" aria-hidden="true">{w.sample}</span>
-              <span className="world-title">{w.title}</span>
-              {hasLevels(w.id) && <span className="world-level">שָׁלָב {levelOf(w.id, child?.id ?? null)}</span>}
-            </button>
-          ))}
-        </div>
+        {GROUPS.map((g) => {
+          const shown = WORLDS.filter((w) => w.group === g.id && !hidden.includes(w.id))
+          if (shown.length === 0) return null
+          return (
+            <section key={g.id} className="world-group" aria-labelledby={`group-${g.id}`}>
+              <h2 id={`group-${g.id}`}>{g.title}</h2>
+              <div className="worlds">
+                {shown.map((w) => (
+                  <button key={w.id} type="button" className="world" onClick={() => start(w.id)}>
+                    <span className="world-sample" aria-hidden="true">{w.sample}</span>
+                    <span className="world-title">{w.title}</span>
+                    {hasLevels(w.id) && <span className="world-level">שָׁלָב {levelOf(w.id, child?.id ?? null)}</span>}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )
+        })}
         <button type="button" className="album-button" onClick={() => setScreen({ name: 'album' })}>
           <span className="album-stack" aria-hidden="true">{stickers.slice(-3).join('') || '📒'}</span>
           הַמַּדְבֵּקוֹת שֶׁלִּי ({stickers.length})
@@ -328,4 +296,9 @@ export default function App() {
   }
 
   return <ThemeContext.Provider value={current.id}>{page}</ThemeContext.Provider>
+}
+
+/** A world being played. Its own component, so a new practice (a new key) starts it from the beginning. */
+function PlayWorld({ element }: { element: ReactElement }) {
+  return element
 }

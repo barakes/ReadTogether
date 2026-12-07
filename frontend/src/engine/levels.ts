@@ -5,23 +5,6 @@ import type { Answer } from './progress'
 
 const KEY = 'readtogether.levels'
 
-/** The worlds with levels, and what each level is, for the parent. Each takes one help away. */
-export const LEVELS: Record<string, string[]> = {
-  twins: ['שתי אותיות דומות, עם תמונה', 'שלוש־ארבע אותיות דומות', 'בלי תמונה', 'בלי ניקוד'],
-  spell: [
-    'שתי אפשרויות, עם תמונה',
-    'כל האותיות שנשמעות דומה',
-    'בלי תמונה',
-    'בלי ניקוד, כמו בספרים של כיתה ג׳',
-    'שתי אותיות חסרות במילה',
-  ],
-  match: ['שלושה זוגות, עם תמונות', 'חמישה זוגות, רק מילים', 'ועוד מילה אחת שלא שייכת לאף אחת'],
-  order: ['הקלף הראשון כבר במקום', 'כל הקלפים מבולבלים', 'בלי תמונות'],
-  write: ['עוקבים אחרי אות מלאה', 'רק קו המתאר של האות', 'האות מופיעה לרגע, וכותבים מהזיכרון'],
-}
-
-export const hasLevels = (world: string) => world in LEVELS
-export const maxLevel = (world: string) => LEVELS[world]?.length ?? 1
 
 /** Up after a practice with at least this much right the first time... */
 export const UP_AT = 0.8
