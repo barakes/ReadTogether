@@ -19,6 +19,7 @@ describe('skills', () => {
       'story:order',
       'story:retell',
       'story:title',
+      'match:link',
     ]
     const known = new Set(SKILLS.map((s) => s.id))
     for (const id of reported) expect(known.has(id), id).toBe(true)

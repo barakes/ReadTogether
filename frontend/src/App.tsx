@@ -8,6 +8,9 @@ import { StoryTime } from './components/StoryTime'
 import { Write } from './components/Write'
 import { Spell } from './components/Spell'
 import { OrderStory } from './components/OrderStory'
+import { Match } from './components/Match'
+import { nextSet } from './engine/matching'
+import type { MatchSet } from './content/matching'
 import { nextSequence } from './engine/order'
 import type { SequenceStory } from './content/sequences'
 import { hasLevels, levelAfter, levelOf, maxLevel, saveLevel } from './engine/levels'
@@ -28,7 +31,7 @@ type Screen =
   | { name: 'who' }
   | { name: 'home' }
   | { name: 'parent' }
-  | { name: 'play'; world: WorldId; weights?: Weights; story?: Story; sequence?: SequenceStory }
+  | { name: 'play'; world: WorldId; weights?: Weights; story?: Story; sequence?: SequenceStory; matchSet?: MatchSet }
   | { name: 'loading'; world: WorldId }
   | { name: 'done'; world: WorldId; answers: Answer[]; levelUp?: number }
   | { name: 'album' }
@@ -42,6 +45,7 @@ const WORLDS: { id: WorldId; title: string; sample: string }[] = [
   { id: 'write', title: 'כּוֹתְבִים', sample: '✍️' },
   { id: 'spell', title: 'בַּלָּשֵׁי כְּתִיב', sample: 'א ע' },
   { id: 'order', title: 'סַדְּרוּ אֶת הַסִּפּוּר', sample: '1 2 3' },
+  { id: 'match', title: 'מְתַחְבְּרִים', sample: '🕯️—🕎' },
 ]
 
 export default function App() {
@@ -109,6 +113,10 @@ export default function App() {
     prepareSounds()
     const mine = ++run.current
     const token = savedToken()
+    if (world === 'match') {
+      setScreen({ name: 'play', world, matchSet: nextSet(sessionsOf(loadSessions(), child?.id ?? null)) })
+      return
+    }
     if (world === 'order') {
       // Like a story: chosen once, when the world is opened.
       setScreen({ name: 'play', world, sequence: nextSequence(sessionsOf(loadSessions(), child?.id ?? null), Math.random) })
@@ -258,8 +266,10 @@ export default function App() {
         <Write key={run.current} onDone={finish('write')} level={levelOf('write', child?.id ?? null)} />
       ) : screen.world === 'spell' ? (
         <Spell key={run.current} onDone={finish('spell')} weights={screen.weights} level={levelOf('spell', child?.id ?? null)} />
-      ) : (
+      ) : screen.world === 'order' ? (
         <OrderStory key={run.current} story={screen.sequence!} level={levelOf('order', child?.id ?? null)} onDone={finish('order')} />
+      ) : (
+        <Match key={run.current} set={screen.matchSet!} level={levelOf('match', child?.id ?? null)} onDone={finish('match')} />
       )
     page = (
       <>

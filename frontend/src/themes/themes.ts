@@ -2,7 +2,7 @@
 // The exercises are the same in every world; only the wrapping changes.
 
 export type ThemeId = 'animals' | 'sport' | 'space'
-export type WorldId = 'listen' | 'twins' | 'blend' | 'read' | 'story' | 'write' | 'spell' | 'order'
+export type WorldId = 'listen' | 'twins' | 'blend' | 'read' | 'story' | 'write' | 'spell' | 'order' | 'match'
 
 export interface Theme {
   id: ThemeId
@@ -13,9 +13,9 @@ export interface Theme {
 }
 
 export const THEMES: Theme[] = [
-  { id: 'animals', helper: 'יַנְשׁוּפִי', title: 'חַיּוֹת', stickers: { listen: '🦔', twins: '🦊', blend: '🐢', read: '🦉', story: '🐿️', write: '🦋', spell: '🐞', order: '🐧' } },
-  { id: 'sport', helper: 'כַּדּוּרִי', title: 'סְפּוֹרְט', stickers: { listen: '🏆', twins: '🥇', blend: '👟', read: '🎯', story: '🏅', write: '🧤', spell: '🛹', order: '🏓' } },
-  { id: 'space', helper: 'רוֹבּוֹטִי', title: 'חָלָל', stickers: { listen: '🚀', twins: '🪐', blend: '⭐', read: '🛸', story: '☄️', write: '👽', spell: '🌠', order: '🌌' } },
+  { id: 'animals', helper: 'יַנְשׁוּפִי', title: 'חַיּוֹת', stickers: { listen: '🦔', twins: '🦊', blend: '🐢', read: '🦉', story: '🐿️', write: '🦋', spell: '🐞', order: '🐧', match: '🦜' } },
+  { id: 'sport', helper: 'כַּדּוּרִי', title: 'סְפּוֹרְט', stickers: { listen: '🏆', twins: '🥇', blend: '👟', read: '🎯', story: '🏅', write: '🧤', spell: '🛹', order: '🏓', match: '🏉' } },
+  { id: 'space', helper: 'רוֹבּוֹטִי', title: 'חָלָל', stickers: { listen: '🚀', twins: '🪐', blend: '⭐', read: '🛸', story: '☄️', write: '👽', spell: '🌠', order: '🌌', match: '🔭' } },
 ]
 
 const KEY = 'readtogether.theme'
