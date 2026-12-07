@@ -14,6 +14,7 @@ import { SYLLABLES } from '../src/content/syllables.ts'
 import { BLEND_WORDS, partFile } from '../src/content/blend.ts'
 import { WORDS } from '../src/content/twins.ts'
 import { TRACE_LETTERS, letterFile } from '../src/content/writing.ts'
+import { SPELL_WORDS } from '../src/content/spelling.ts'
 import { STORIES, bare, sentenceFile, storyWordFile, wordsOf } from '../src/content/stories.ts'
 
 const VOICE_ID = process.env.VOICE_ID ?? 'cgSgspJ2msm6clMCkdW9' // Jessica, one of ElevenLabs' own voices (free plans can use those through the API)
@@ -33,6 +34,8 @@ const items = [
   ...WORDS.map((w) => ({ file: `w-${w.id}`, text: w.say ?? w.text })),
   ...BLEND_WORDS.map((w) => ({ file: `w-${w.id}`, text: w.say ?? w.text })),
   ...BLEND_WORDS.flatMap((w) => w.parts.map((p, i) => ({ file: partFile(w, i), text: p.say }))),
+  // Spelling detectives: each word (those also in other worlds are made once).
+  ...SPELL_WORDS.map((w) => ({ file: `w-${w.id}`, text: w.text })),
   // Writing: each letter's name.
   ...TRACE_LETTERS.map((l) => ({ file: letterFile(l), text: l.name })),
   // Stories: every sentence whole, and every word alone (for tapping), each word once.

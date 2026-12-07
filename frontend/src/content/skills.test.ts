@@ -4,6 +4,7 @@ import { SKILLS } from './skills'
 import { SYLLABLES } from './syllables'
 import { WORDS } from './twins'
 import { TRACE_LETTERS } from './writing'
+import { GROUPS } from './spelling'
 
 describe('skills', () => {
   it('every skill an exercise reports has a name and a tip for the parent', () => {
@@ -14,6 +15,7 @@ describe('skills', () => {
       ...BLEND_WORDS.map((w) => `read:${w.parts.length}`),
       'read:sentence',
       ...TRACE_LETTERS.map((l) => `write:${l.pair}`),
+      ...GROUPS.map((g) => `spell:${g.id}`),
     ]
     const known = new Set(SKILLS.map((s) => s.id))
     for (const id of reported) expect(known.has(id), id).toBe(true)

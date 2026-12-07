@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="io.github.barakes.readtogether.ApiTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-03T12:20:36.272Z" hostname="BARAK" time="24.203">
+<testsuite name="io.github.barakes.readtogether.ApiTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-07T07:21:11.158Z" hostname="BARAK" time="18.519">
   <properties/>
-  <testcase name="signingOutEndsTheToken()" classname="io.github.barakes.readtogether.ApiTest" time="0.642"/>
-  <testcase name="signUpSignsIn()" classname="io.github.barakes.readtogether.ApiTest" time="0.098"/>
-  <testcase name="withoutAValidTokenThereIsNoWayIn()" classname="io.github.barakes.readtogether.ApiTest" time="0.011"/>
-  <testcase name="signInRightAndWrong()" classname="io.github.barakes.readtogether.ApiTest" time="0.242"/>
-  <testcase name="onlyThePageMayCallFromABrowser()" classname="io.github.barakes.readtogether.ApiTest" time="0.019"/>
-  <testcase name="oneAccountPerEmail()" classname="io.github.barakes.readtogether.ApiTest" time="0.071"/>
-  <testcase name="theWeekInShort()" classname="io.github.barakes.readtogether.ApiTest" time="0.156"/>
-  <testcase name="emailsAndPasswordsThatAreRefused()" classname="io.github.barakes.readtogether.ApiTest" time="0.014"/>
-  <testcase name="thePlanLeansOnWhatIsHard()" classname="io.github.barakes.readtogether.ApiTest" time="0.112"/>
-  <testcase name="practicesThatAreRefused()" classname="io.github.barakes.readtogether.ApiTest" time="0.116"/>
-  <testcase name="onlyTheHashOfATokenIsKept()" classname="io.github.barakes.readtogether.ApiTest" time="0.072"/>
-  <testcase name="tooManyWrongSignInsAreStopped()" classname="io.github.barakes.readtogether.ApiTest" time="0.63"/>
-  <testcase name="childrenThatAreRefused()" classname="io.github.barakes.readtogether.ApiTest" time="0.128"/>
-  <testcase name="deletingAChildDeletesItsPractices()" classname="io.github.barakes.readtogether.ApiTest" time="0.091"/>
-  <testcase name="aParentSeesOnlyTheirOwnChildren()" classname="io.github.barakes.readtogether.ApiTest" time="0.161"/>
-  <testcase name="deletingTheAccountDeletesEverythingUnderIt()" classname="io.github.barakes.readtogether.ApiTest" time="0.162"/>
-  <system-out><![CDATA[14:20:36.414 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [io.github.barakes.readtogether.ApiTest]: ApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-14:20:36.548 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration io.github.barakes.readtogether.ReadTogetherApplication for test class io.github.barakes.readtogether.ApiTest
+  <testcase name="signingOutEndsTheToken()" classname="io.github.barakes.readtogether.ApiTest" time="1.38"/>
+  <testcase name="signUpSignsIn()" classname="io.github.barakes.readtogether.ApiTest" time="0.39"/>
+  <testcase name="withoutAValidTokenThereIsNoWayIn()" classname="io.github.barakes.readtogether.ApiTest" time="0.06"/>
+  <testcase name="signInRightAndWrong()" classname="io.github.barakes.readtogether.ApiTest" time="0.546"/>
+  <testcase name="onlyThePageMayCallFromABrowser()" classname="io.github.barakes.readtogether.ApiTest" time="0.084"/>
+  <testcase name="oneAccountPerEmail()" classname="io.github.barakes.readtogether.ApiTest" time="0.174"/>
+  <testcase name="theWeekInShort()" classname="io.github.barakes.readtogether.ApiTest" time="0.877"/>
+  <testcase name="emailsAndPasswordsThatAreRefused()" classname="io.github.barakes.readtogether.ApiTest" time="0.066"/>
+  <testcase name="thePlanLeansOnWhatIsHard()" classname="io.github.barakes.readtogether.ApiTest" time="0.313"/>
+  <testcase name="practicesThatAreRefused()" classname="io.github.barakes.readtogether.ApiTest" time="0.275"/>
+  <testcase name="onlyTheHashOfATokenIsKept()" classname="io.github.barakes.readtogether.ApiTest" time="0.195"/>
+  <testcase name="tooManyWrongSignInsAreStopped()" classname="io.github.barakes.readtogether.ApiTest" time="1.382"/>
+  <testcase name="childrenThatAreRefused()" classname="io.github.barakes.readtogether.ApiTest" time="0.333"/>
+  <testcase name="deletingAChildDeletesItsPractices()" classname="io.github.barakes.readtogether.ApiTest" time="0.323"/>
+  <testcase name="aParentSeesOnlyTheirOwnChildren()" classname="io.github.barakes.readtogether.ApiTest" time="0.459"/>
+  <testcase name="deletingTheAccountDeletesEverythingUnderIt()" classname="io.github.barakes.readtogether.ApiTest" time="0.411"/>
+  <system-out><![CDATA[09:21:11.314 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [io.github.barakes.readtogether.ApiTest]: ApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+09:21:11.453 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration io.github.barakes.readtogether.ReadTogetherApplication for test class io.github.barakes.readtogether.ApiTest
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -29,49 +29,49 @@
 
  :: Spring Boot ::                (v4.2.0)
 
-2026-12-03T14:20:36.953+02:00  INFO 3796 --- [readtogether] [    Test worker] io.github.barakes.readtogether.ApiTest   : Starting ApiTest using Java 25.0.5 with PID 3796 (started by barma in C:\Users\barma\Projects\readtogether\backend)
-2026-12-03T14:20:36.954+02:00  INFO 3796 --- [readtogether] [    Test worker] io.github.barakes.readtogether.ApiTest   : No active profile set, falling back to 1 default profile: "default"
-2026-12-03T14:20:37.452+02:00  INFO 3796 --- [readtogether] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2026-12-03T14:20:37.503+02:00  INFO 3796 --- [readtogether] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 44 ms. Found 5 JPA repository interfaces.
-2026-12-03T14:20:37.849+02:00  INFO 3796 --- [readtogether] [    Test worker] org.testcontainers.images.PullPolicy     : Image pull policy will be performed by: DefaultPullPolicy()
-2026-12-03T14:20:37.851+02:00  INFO 3796 --- [readtogether] [    Test worker] o.t.utility.ImageNameSubstitutor         : Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
-2026-12-03T14:20:37.868+02:00  INFO 3796 --- [readtogether] [    Test worker] org.testcontainers.DockerClientFactory   : Testcontainers version: 2.0.5
-2026-12-03T14:20:38.110+02:00  INFO 3796 --- [readtogether] [    Test worker] o.t.d.DockerClientProviderStrategy       : Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
-2026-12-03T14:20:47.055+02:00  INFO 3796 --- [readtogether] [    Test worker] o.t.d.DockerClientProviderStrategy       : Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
-2026-12-03T14:20:47.059+02:00  INFO 3796 --- [readtogether] [    Test worker] org.testcontainers.DockerClientFactory   : Docker host IP address is localhost
-2026-12-03T14:20:47.091+02:00  INFO 3796 --- [readtogether] [    Test worker] org.testcontainers.DockerClientFactory   : Connected to docker: 
+2026-12-07T09:21:11.914+02:00  INFO 1280 --- [readtogether] [    Test worker] io.github.barakes.readtogether.ApiTest   : Starting ApiTest using Java 25.0.5 with PID 1280 (started by barma in C:\Users\barma\Projects\readtogether\backend)
+2026-12-07T09:21:11.916+02:00  INFO 1280 --- [readtogether] [    Test worker] io.github.barakes.readtogether.ApiTest   : No active profile set, falling back to 1 default profile: "default"
+2026-12-07T09:21:12.511+02:00  INFO 1280 --- [readtogether] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-07T09:21:12.568+02:00  INFO 1280 --- [readtogether] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 47 ms. Found 5 JPA repository interfaces.
+2026-12-07T09:21:12.958+02:00  INFO 1280 --- [readtogether] [    Test worker] org.testcontainers.images.PullPolicy     : Image pull policy will be performed by: DefaultPullPolicy()
+2026-12-07T09:21:12.960+02:00  INFO 1280 --- [readtogether] [    Test worker] o.t.utility.ImageNameSubstitutor         : Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+2026-12-07T09:21:12.975+02:00  INFO 1280 --- [readtogether] [    Test worker] org.testcontainers.DockerClientFactory   : Testcontainers version: 2.0.5
+2026-12-07T09:21:13.212+02:00  INFO 1280 --- [readtogether] [    Test worker] o.t.d.DockerClientProviderStrategy       : Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+2026-12-07T09:21:13.620+02:00  INFO 1280 --- [readtogether] [    Test worker] o.t.d.DockerClientProviderStrategy       : Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+2026-12-07T09:21:13.621+02:00  INFO 1280 --- [readtogether] [    Test worker] org.testcontainers.DockerClientFactory   : Docker host IP address is localhost
+2026-12-07T09:21:13.651+02:00  INFO 1280 --- [readtogether] [    Test worker] org.testcontainers.DockerClientFactory   : Connected to docker: 
   Server Version: 29.9.3
   API Version: 1.56
   Operating System: Docker Desktop
   Total Memory: 7753 MB
   Labels: 
     com.docker.desktop.address=npipe://\\.\pipe\docker_cli
-2026-12-03T14:20:47.180+02:00  INFO 3796 --- [readtogether] [    Test worker] tc.testcontainers/ryuk:0.14.0            : Creating container for image: testcontainers/ryuk:0.14.0
-2026-12-03T14:20:47.372+02:00  INFO 3796 --- [readtogether] [    Test worker] o.t.utility.RegistryAuthLocator          : Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
-2026-12-03T14:20:47.669+02:00  INFO 3796 --- [readtogether] [    Test worker] tc.testcontainers/ryuk:0.14.0            : Container testcontainers/ryuk:0.14.0 is starting: cfd9dcb4b3a334a6e37fd9db16dffdc93637cf6ee891695025c02d9c3ddbf5cc
-2026-12-03T14:20:48.295+02:00  INFO 3796 --- [readtogether] [    Test worker] tc.testcontainers/ryuk:0.14.0            : Container testcontainers/ryuk:0.14.0 started in PT1.1137668S
-2026-12-03T14:20:48.307+02:00  INFO 3796 --- [readtogether] [    Test worker] o.t.utility.RyukResourceReaper           : Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
-2026-12-03T14:20:48.308+02:00  INFO 3796 --- [readtogether] [    Test worker] org.testcontainers.DockerClientFactory   : Checking the system...
-2026-12-03T14:20:48.309+02:00  INFO 3796 --- [readtogether] [    Test worker] org.testcontainers.DockerClientFactory   : ✔︎ Docker server version should be at least 1.6.0
-2026-12-03T14:20:48.310+02:00  INFO 3796 --- [readtogether] [    Test worker] tc.postgres:17                           : Creating container for image: postgres:17
-2026-12-03T14:20:48.456+02:00  INFO 3796 --- [readtogether] [    Test worker] tc.postgres:17                           : Container postgres:17 is starting: 3e0da7f6922622107db18af2c2db06d4c6ae34be22f2be41b24debdf4b770dbd
-2026-12-03T14:20:50.237+02:00  INFO 3796 --- [readtogether] [    Test worker] tc.postgres:17                           : Container postgres:17 started in PT1.9273197S
-2026-12-03T14:20:50.238+02:00  INFO 3796 --- [readtogether] [    Test worker] tc.postgres:17                           : Container is started (JDBC URL: jdbc:postgresql://localhost:60970/test?loggerLevel=OFF)
-2026-12-03T14:20:51.531+02:00  INFO 3796 --- [readtogether] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:60970/test?loggerLevel=OFF (PostgreSQL 17.12)
-2026-12-03T14:20:51.721+02:00  INFO 3796 --- [readtogether] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
-2026-12-03T14:20:51.732+02:00  INFO 3796 --- [readtogether] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.052s)
-2026-12-03T14:20:51.776+02:00  INFO 3796 --- [readtogether] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
-2026-12-03T14:20:51.905+02:00  INFO 3796 --- [readtogether] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
-2026-12-03T14:20:51.944+02:00  INFO 3796 --- [readtogether] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - create tables"
-2026-12-03T14:20:52.085+02:00  INFO 3796 --- [readtogether] [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.060s)
-2026-12-03T14:20:52.539+02:00  INFO 3796 --- [readtogether] [    Test worker] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
-2026-12-03T14:20:52.890+02:00  INFO 3796 --- [readtogether] [    Test worker] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.15.Final
-2026-12-03T14:20:54.216+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
-2026-12-03T14:20:54.351+02:00  INFO 3796 --- [readtogether] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-03T14:20:54.408+02:00  INFO 3796 --- [readtogether] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7f82a71f
-2026-12-03T14:20:54.412+02:00  INFO 3796 --- [readtogether] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-03T14:20:54.640+02:00  INFO 3796 --- [readtogether] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
-	Database JDBC URL [jdbc:postgresql://localhost:60970/test?loggerLevel=OFF]
+2026-12-07T09:21:13.734+02:00  INFO 1280 --- [readtogether] [    Test worker] tc.testcontainers/ryuk:0.14.0            : Creating container for image: testcontainers/ryuk:0.14.0
+2026-12-07T09:21:13.928+02:00  INFO 1280 --- [readtogether] [    Test worker] o.t.utility.RegistryAuthLocator          : Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+2026-12-07T09:21:14.331+02:00  INFO 1280 --- [readtogether] [    Test worker] tc.testcontainers/ryuk:0.14.0            : Container testcontainers/ryuk:0.14.0 is starting: 5a034421d633eba647b48139609086c13b4c17f732568ae96a03107675c3bdf3
+2026-12-07T09:21:15.097+02:00  INFO 1280 --- [readtogether] [    Test worker] tc.testcontainers/ryuk:0.14.0            : Container testcontainers/ryuk:0.14.0 started in PT1.3624208S
+2026-12-07T09:21:15.102+02:00  INFO 1280 --- [readtogether] [    Test worker] o.t.utility.RyukResourceReaper           : Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+2026-12-07T09:21:15.103+02:00  INFO 1280 --- [readtogether] [    Test worker] org.testcontainers.DockerClientFactory   : Checking the system...
+2026-12-07T09:21:15.103+02:00  INFO 1280 --- [readtogether] [    Test worker] org.testcontainers.DockerClientFactory   : ✔︎ Docker server version should be at least 1.6.0
+2026-12-07T09:21:15.104+02:00  INFO 1280 --- [readtogether] [    Test worker] tc.postgres:17                           : Creating container for image: postgres:17
+2026-12-07T09:21:15.425+02:00  INFO 1280 --- [readtogether] [    Test worker] tc.postgres:17                           : Container postgres:17 is starting: f976b036d8c5a91c3b7eebe709cd2563ff3d16b5d4d60a6d0e389471acb0d294
+2026-12-07T09:21:17.538+02:00  INFO 1280 --- [readtogether] [    Test worker] tc.postgres:17                           : Container postgres:17 started in PT2.4337038S
+2026-12-07T09:21:17.539+02:00  INFO 1280 --- [readtogether] [    Test worker] tc.postgres:17                           : Container is started (JDBC URL: jdbc:postgresql://localhost:57604/test?loggerLevel=OFF)
+2026-12-07T09:21:17.983+02:00  INFO 1280 --- [readtogether] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:57604/test?loggerLevel=OFF (PostgreSQL 17.12)
+2026-12-07T09:21:18.036+02:00  INFO 1280 --- [readtogether] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-07T09:21:18.040+02:00  INFO 1280 --- [readtogether] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.016s)
+2026-12-07T09:21:18.053+02:00  INFO 1280 --- [readtogether] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-07T09:21:18.089+02:00  INFO 1280 --- [readtogether] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-07T09:21:18.098+02:00  INFO 1280 --- [readtogether] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - create tables"
+2026-12-07T09:21:18.130+02:00  INFO 1280 --- [readtogether] [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.015s)
+2026-12-07T09:21:18.222+02:00  INFO 1280 --- [readtogether] [    Test worker] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-07T09:21:18.302+02:00  INFO 1280 --- [readtogether] [    Test worker] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.15.Final
+2026-12-07T09:21:18.723+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-07T09:21:18.759+02:00  INFO 1280 --- [readtogether] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-07T09:21:18.790+02:00  INFO 1280 --- [readtogether] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1e9afe4e
+2026-12-07T09:21:18.792+02:00  INFO 1280 --- [readtogether] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-07T09:21:18.861+02:00  INFO 1280 --- [readtogether] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:57604/test?loggerLevel=OFF]
 	Database driver: PostgreSQL JDBC Driver
 	Database dialect: PostgreSQLDialect
 	Database version: 17.12
@@ -82,58 +82,58 @@
 	Pool: DataSourceConnectionProvider
 	Minimum pool size: undefined/unknown
 	Maximum pool size: undefined/unknown
-2026-12-03T14:20:56.511+02:00  INFO 3796 --- [readtogether] [    Test worker] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
-2026-12-03T14:20:56.553+02:00  INFO 3796 --- [readtogether] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-2026-12-03T14:20:56.624+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
-2026-12-03T14:20:57.727+02:00  INFO 3796 --- [readtogether] [    Test worker] io.github.barakes.readtogether.ApiTest   : Started ApiTest in 21.037 seconds (process running for 22.156)
-2026-12-03T14:20:58.145+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:20:58.145+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:20:58.146+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-03T14:20:58.389+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:20:58.389+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:20:58.390+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-03T14:20:58.487+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:20:58.487+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:20:58.488+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-03T14:20:58.497+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:20:58.497+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:20:58.498+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-03T14:20:58.743+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:20:58.743+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:20:58.744+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-03T14:20:58.762+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:20:58.763+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:20:58.763+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
-2026-12-03T14:20:58.833+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:20:58.834+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:20:58.835+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-03T14:20:58.989+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:20:58.989+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:20:58.990+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-03T14:20:59.001+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:20:59.002+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:20:59.002+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
-2026-12-03T14:20:59.116+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:20:59.116+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:20:59.117+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
-2026-12-03T14:20:59.232+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:20:59.232+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:20:59.233+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-03T14:20:59.305+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:20:59.305+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:20:59.305+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
-2026-12-03T14:20:59.937+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:20:59.937+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:20:59.937+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
-2026-12-03T14:21:00.063+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:21:00.063+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:21:00.064+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
-2026-12-03T14:21:00.155+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:21:00.156+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:21:00.156+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
-2026-12-03T14:21:00.318+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-03T14:21:00.318+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-03T14:21:00.319+02:00  INFO 3796 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-07T09:21:19.684+02:00  INFO 1280 --- [readtogether] [    Test worker] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-07T09:21:19.728+02:00  INFO 1280 --- [readtogether] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-07T09:21:19.792+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-07T09:21:22.312+02:00  INFO 1280 --- [readtogether] [    Test worker] io.github.barakes.readtogether.ApiTest   : Started ApiTest in 10.683 seconds (process running for 12.017)
+2026-12-07T09:21:23.103+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:23.104+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:23.107+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-07T09:21:23.797+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:23.797+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:23.800+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-07T09:21:24.171+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:24.171+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:24.174+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-12-07T09:21:24.210+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:24.211+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:24.211+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-07T09:21:24.780+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:24.781+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:24.782+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-07T09:21:24.862+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:24.863+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:24.865+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-07T09:21:25.040+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:25.040+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:25.043+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-07T09:21:25.924+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:25.924+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:25.926+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-07T09:21:25.989+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:25.990+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:25.993+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-07T09:21:26.315+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:26.315+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:26.317+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-07T09:21:26.584+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:26.584+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:26.587+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-12-07T09:21:26.783+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:26.783+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:26.786+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-12-07T09:21:28.188+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:28.188+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:28.189+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-07T09:21:28.498+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:28.498+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:28.499+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-07T09:21:28.823+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:28.824+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:28.825+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-07T09:21:29.286+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-07T09:21:29.286+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-07T09:21:29.287+02:00  INFO 1280 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
 ]]></system-out>
   <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 WARNING: A Java agent has been loaded dynamically (C:\Users\barma\.gradle\caches\modules-2\files-2.1\net.bytebuddy\byte-buddy-agent\1.18.17\16c2b8827ef3d3bd0009885203ab81498b04b0a8\byte-buddy-agent-1.18.17.jar)

@@ -1258,3 +1258,37 @@ button {
   font-weight: 600;
   animation: pop 0.4s ease;
 }
+
+/* --- Spelling detectives --- */
+
+/* Without the picture, the tile only plays the word. */
+.picture.listen-only {
+  font-size: 54px;
+}
+
+/* With two letters missing, the one being asked now is the bright slot. */
+.gap.now {
+  background: var(--accent);
+}
+
+.world-level {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.level-up {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--accent);
+  animation: pop 0.5s ease;
+}
+
+.setting .choices {
+  flex-wrap: wrap;
+}
+
+.panel .setting .hint {
+  margin: 6px 0 0;
+}

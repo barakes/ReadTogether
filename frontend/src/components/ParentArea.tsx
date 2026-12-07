@@ -3,10 +3,12 @@ import { Account } from './Account'
 import { skill } from '../content/skills'
 import { type SkillStats, loadSessions, practicesBy, sessionsOf, skillStats, stillHard } from '../engine/progress'
 import { TEXT_SIZES, type TextSize } from '../engine/settings'
+import { levelOf, saveLevel } from '../engine/levels'
+import { SPELL_LEVELS } from '../engine/spelling'
 import { type Child, type Summary, savedToken, summary } from '../engine/api'
 import type { ThemeId, WorldId } from '../themes/themes'
 
-const WORLD_NAMES: Record<WorldId, string> = { listen: 'שומעים ובוחרים', twins: 'תאומים', blend: 'מחברים', read: 'קוראים בקול', story: 'סיפורים', write: 'כותבים' }
+const WORLD_NAMES: Record<WorldId, string> = { listen: 'שומעים ובוחרים', twins: 'תאומים', blend: 'מחברים', read: 'קוראים בקול', story: 'סיפורים', write: 'כותבים', spell: 'בלשי כתיב' }
 const DAY = 24 * 60 * 60 * 1000
 
 interface Props {
@@ -27,6 +29,7 @@ interface Props {
  */
 export function ParentArea({ theme, child, onPickChild, onChildren, textSize, onTextSize, onChangeFriend, onBack }: Props) {
   const childId = child?.id ?? null
+  const [spellLevel, setSpellLevel] = useState(() => levelOf('spell', childId))
   const sessions = useMemo(() => sessionsOf(loadSessions(), childId), [childId])
   const weekAgo = useMemo(() => new Date(Date.now() - 7 * DAY), [])
 
@@ -124,6 +127,27 @@ export function ParentArea({ theme, child, onPickChild, onChildren, textSize, on
               </button>
             ))}
           </div>
+        </div>
+        <div className="setting">
+          <span id="spell-level-label">השלב ב"בלשי כתיב"</span>
+          <div className="choices" role="radiogroup" aria-labelledby="spell-level-label">
+            {SPELL_LEVELS.map((label, i) => (
+              <button
+                key={i}
+                type="button"
+                role="radio"
+                aria-checked={spellLevel === i + 1}
+                className={spellLevel === i + 1 ? 'choice on' : 'choice'}
+                onClick={() => {
+                  saveLevel('spell', childId, i + 1)
+                  setSpellLevel(i + 1)
+                }}
+              >
+                {i + 1}. {label}
+              </button>
+            ))}
+          </div>
+          <p className="hint">השלב עולה לבד אחרי תרגול שהלך טוב, ויורד בשקט אחרי תרגול קשה. אפשר גם לבחור כאן.</p>
         </div>
         <button type="button" className="choice" onClick={onChangeFriend}>להחליף חבר</button>
       </section>

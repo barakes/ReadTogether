@@ -14,4 +14,5 @@ export const LINES = {
   story: { file: 'line-story', text: 'בּוֹאוּ נִקְרָא סִפּוּר' },
   trace: { file: 'line-trace', text: 'עִקְבוּ אַחֲרֵי הָאוֹת בָּאֶצְבַּע' },
   tryAgain: { file: 'line-try-again', text: 'בּוֹאוּ נְנַסֶּה שׁוּב' },
+  spell: { file: 'line-spell', text: 'אֵיזוֹ אוֹת כּוֹתְבִים כָּאן?' },
 } as const

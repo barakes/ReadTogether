@@ -6,6 +6,9 @@ import { Practice } from './components/Practice'
 import { ReadAloud } from './components/ReadAloud'
 import { StoryTime } from './components/StoryTime'
 import { Write } from './components/Write'
+import { Spell } from './components/Spell'
+import { levelAfter, levelOf, saveLevel } from './engine/levels'
+import { SPELL_MAX_LEVEL } from './engine/spelling'
 import { FRIEND_PREFIX, nextStory } from './engine/stories'
 import type { Story } from './content/stories'
 import { Twins } from './components/Twins'
@@ -25,7 +28,7 @@ type Screen =
   | { name: 'parent' }
   | { name: 'play'; world: WorldId; weights?: Weights; story?: Story }
   | { name: 'loading'; world: WorldId }
-  | { name: 'done'; world: WorldId; answers: Answer[] }
+  | { name: 'done'; world: WorldId; answers: Answer[]; levelUp?: number }
   | { name: 'album' }
 
 const WORLDS: { id: WorldId; title: string; sample: string }[] = [
@@ -35,6 +38,7 @@ const WORLDS: { id: WorldId; title: string; sample: string }[] = [
   { id: 'read', title: 'קוֹרְאִים בְּקוֹל', sample: 'מָטוֹס' },
   { id: 'story', title: 'סִפּוּרִים', sample: 'בָּא.' },
   { id: 'write', title: 'כּוֹתְבִים', sample: '✍️' },
+  { id: 'spell', title: 'בַּלָּשֵׁי כְּתִיב', sample: 'א ע' },
 ]
 
 export default function App() {
@@ -134,7 +138,15 @@ export default function App() {
     saveSession({ world, at: new Date().toISOString(), answers, sticker: current.stickers[world], child: child?.id })
     const token = savedToken()
     if (token && child) void sendPractices(token, { childId: child.id, world, answers })
-    setScreen({ name: 'done', world, answers })
+    // A world with levels moves up after a practice that went well, and down, quietly, after a hard one.
+    let levelUp: number | undefined
+    if (world === 'spell') {
+      const before = levelOf(world, child?.id ?? null)
+      const after = levelAfter(before, answers, SPELL_MAX_LEVEL)
+      saveLevel(world, child?.id ?? null, after)
+      if (after > before) levelUp = after
+    }
+    setScreen({ name: 'done', world, answers, levelUp })
     void say('done')
   }
   const choose = (id: ThemeId) => {
@@ -234,8 +246,10 @@ export default function App() {
         <ReadAloud key={run.current} onDone={finish('read')} />
       ) : screen.world === 'story' ? (
         <StoryTime key={run.current} story={screen.story!} onDone={finish('story')} />
-      ) : (
+      ) : screen.world === 'write' ? (
         <Write key={run.current} onDone={finish('write')} />
+      ) : (
+        <Spell key={run.current} onDone={finish('spell')} weights={screen.weights} level={levelOf('spell', child?.id ?? null)} />
       )
     page = (
       <>
@@ -252,6 +266,7 @@ export default function App() {
         <Helper mood="cheering" size={170} />
         <h1>סִיַּמְתֶּם!</h1>
         <div className="sticker" aria-label="מדבקה חדשה">{current.stickers[screen.world]}</div>
+        {screen.levelUp && <p className="level-up">עֲלִיתֶם לְשָׁלָב {screen.levelUp}!</p>}
         <p className="for-parent">
           להורה: {firstTry} מתוך {screen.answers.length} נענו נכון בניסיון הראשון.
         </p>
@@ -274,6 +289,7 @@ export default function App() {
             <button key={w.id} type="button" className="world" onClick={() => start(w.id)}>
               <span className="world-sample" aria-hidden="true">{w.sample}</span>
               <span className="world-title">{w.title}</span>
+              {w.id === 'spell' && <span className="world-level">שָׁלָב {levelOf('spell', child?.id ?? null)}</span>}
             </button>
           ))}
         </div>

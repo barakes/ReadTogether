@@ -2,6 +2,7 @@ import { LINES } from '../content/lines'
 import { SYLLABLES, type Syllable } from '../content/syllables'
 import { BLEND_WORDS, type BlendWord, partFile } from '../content/blend'
 import { WORDS } from '../content/twins'
+import { SPELL_WORDS } from '../content/spelling'
 import { TRACE_LETTERS, type TraceLetter, letterFile } from '../content/writing'
 import { STORIES, type Story, bare, sentenceFile, storyWordFile, wordsOf } from '../content/stories'
 
@@ -52,6 +53,7 @@ export function prepareSounds(): void {
     w.parts.forEach((_, i) => void load(partFile(w, i)))
   }
   for (const l of TRACE_LETTERS) void load(letterFile(l))
+  for (const w of SPELL_WORDS) void load(`w-${w.id}`)
   for (const story of STORIES)
     story.sentences.forEach((s, i) => {
       void load(sentenceFile(story, i))
