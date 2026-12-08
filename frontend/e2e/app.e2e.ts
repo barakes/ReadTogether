@@ -158,10 +158,13 @@ test("a signed-in child's levels, hidden worlds and album come from the server, 
   await expect.poll(() => sent).toContain('PUT /api/children/1/levels/read')
 })
 
-test('signing in with one child picks that child, so what they do follows them', async ({ page }) => {
+test('signing in: a slow server says it is waking, and the only child is picked', async ({ page }) => {
   await page.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
-    if (path === '/api/sessions') return route.fulfill({ json: { token: 'test-token' } })
+    if (path === '/api/sessions') {
+      await new Promise((r) => setTimeout(r, 5500)) // the server is asleep, and wakes
+      return route.fulfill({ json: { token: 'test-token' } })
+    }
     if (path === '/api/me') return route.fulfill({ json: { email: 'parent@example.com' } })
     if (path === '/api/children') return route.fulfill({ json: [{ id: 5, nickname: 'נועה', theme: 'sport' }] })
     if (path === '/api/children/5/progress') return route.fulfill({ json: { levels: {}, album: [] } })
@@ -176,6 +179,8 @@ test('signing in with one child picks that child, so what they do follows them',
   await page.getByLabel('מייל').fill('parent@example.com')
   await page.getByLabel('סיסמה').fill('a-good-password')
   await page.getByRole('button', { name: 'כניסה', exact: true }).click()
+  // A slow answer explains itself, so the parent doesn't think it's stuck.
+  await expect(page.getByText('השרת מתעורר אחרי מנוחה.')).toBeVisible({ timeout: 5000 })
   await expect(page.getByRole('button', { name: /נועה/ })).toHaveAttribute('aria-pressed', 'true')
   expect(await page.evaluate(() => localStorage.getItem('readtogether.child'))).toBe('5')
 })

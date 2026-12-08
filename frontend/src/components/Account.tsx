@@ -33,6 +33,23 @@ interface Props {
  * so it's there on another device; without it everything stays on this one.
  * Signed in, the parent adds children (a nickname only) and picks who is practising now.
  */
+/** The free server sleeps when no one has used it for a while, and takes up to a minute to wake. */
+const WAKING = 'השרת מתעורר אחרי מנוחה. זה יכול לקחת עד דקה, אין צורך ללחוץ שוב.'
+
+/** True once `waiting` has lasted `ms`: a quick answer shows nothing, a slow one explains itself. */
+function useSlow(waiting: boolean, ms = 4000) {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    if (!waiting) {
+      setSlow(false)
+      return
+    }
+    const timer = setTimeout(() => setSlow(true), ms)
+    return () => clearTimeout(timer)
+  }, [waiting, ms])
+  return slow
+}
+
 export function Account({ theme, onPickChild, onChildren }: Props) {
   const [token, setToken] = useState<string | null>(() => savedToken())
   const [email, setEmail] = useState<string | null>(null)
@@ -40,6 +57,7 @@ export function Account({ theme, onPickChild, onChildren }: Props) {
   const [form, setForm] = useState({ email: '', password: '' })
   const [problem, setProblem] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const slowBusy = useSlow(busy)
 
   const [kids, setKids] = useState<Child[] | null>(null)
   const [chosen, setChosen] = useState<number | null>(() => savedChildId())
@@ -161,7 +179,10 @@ export function Account({ theme, onPickChild, onChildren }: Props) {
 
         <h3 className="sub">מי מתרגל עכשיו?</h3>
         {kids === null ? (
-          <p>טוען...</p>
+          <>
+            <p>טוען...</p>
+            <Waking token={token} />
+          </>
         ) : kids.length === 0 ? (
           <p>עוד אין ילדים בחשבון. הוסיפו כינוי (לא צריך שם מלא).</p>
         ) : (
@@ -206,6 +227,7 @@ export function Account({ theme, onPickChild, onChildren }: Props) {
         )}
 
         {problem && <p className="problem" role="alert">{problem}</p>}
+        {slowBusy && <p className="hint" role="status">{WAKING}</p>}
         <button type="button" className="choice" onClick={leave}>התנתקות</button>
       </section>
     )
@@ -241,6 +263,7 @@ export function Account({ theme, onPickChild, onChildren }: Props) {
         </label>
         {mode === 'up' && <p className="hint">לפחות 8 תווים.</p>}
         {problem && <p className="problem" role="alert">{problem}</p>}
+        {slowBusy && <p className="hint" role="status">{WAKING}</p>}
         <div className="row">
           <button type="submit" className="big small" disabled={busy}>
             {mode === 'in' ? 'כניסה' : 'פתיחת חשבון'}
@@ -259,4 +282,10 @@ export function Account({ theme, onPickChild, onChildren }: Props) {
       </form>
     </section>
   )
+}
+
+/** While the children load: after a few seconds, why it's taking long. */
+function Waking({ token }: { token: string }) {
+  const slow = useSlow(Boolean(token))
+  return slow ? <p className="hint" role="status">{WAKING}</p> : null
 }
