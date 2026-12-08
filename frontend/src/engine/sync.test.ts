@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { saveAlbum } from './api'
 import { levelOf } from './levels'
-import { albumOf, changeLevel, syncProgress } from './sync'
+import { albumOf, changeHidden, changeLevel, syncProgress } from './sync'
+import { hiddenWorlds } from '../worlds/shown'
 
 const store = new Map<string, string>()
 const fakeStorage = {
@@ -50,6 +51,32 @@ describe("a signed-in child's progress", () => {
     await syncProgress('t', 1)
     await vi.waitFor(() => expect(fetch.mock.calls.map((c) => c[0])).toContain('/api/children/1/levels/spell'))
     expect(levelOf('spell', 1)).toBe(3)
+  })
+
+  it("the hidden worlds: the server's, unless a newer choice here waits to be sent", async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ levels: {}, album: [], hidden: ['spell'] })))
+    await syncProgress('t', 1)
+    expect(hiddenWorlds(1)).toEqual(['spell'])
+
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
+    changeHidden(1, ['order'])
+    vi.stubGlobal('fetch', vi.fn((url: string) =>
+      Promise.resolve(url.endsWith('/progress') ? json({ levels: {}, album: [], hidden: ['spell'] }) : new Response(null, { status: 503 })),
+    ))
+    await syncProgress('t', 1)
+    expect(hiddenWorlds(1)).toEqual(['order'])
+  })
+
+  it('hidden worlds chosen here before the server kept them are sent', async () => {
+    store.set('readtogether.hidden', JSON.stringify({ 'child-1': ['match'] }))
+    const fetch = vi.fn((url: string, _init?: RequestInit) =>
+      Promise.resolve(url.endsWith('/progress') ? json({ levels: {}, album: [], hidden: null }) : new Response(null, { status: 204 })),
+    )
+    vi.stubGlobal('fetch', fetch)
+    await syncProgress('t', 1)
+    await vi.waitFor(() => expect(fetch.mock.calls.map((c) => c[0])).toContain('/api/children/1/hidden'))
+    const put = fetch.mock.calls.find((c) => c[0] === '/api/children/1/hidden')!
+    expect(JSON.parse(put[1]!.body as string)).toEqual({ worlds: ['match'] })
   })
 
   it('the album: what the server has, then what is waiting to be sent; old practices take the child\'s friend', () => {

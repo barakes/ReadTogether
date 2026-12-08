@@ -23,8 +23,9 @@ import io.github.barakes.readtogether.limits.TooManyAttemptsException;
 
 /**
  * POST /api/children/{id}/practices  {world, answers: [{itemId, skill, tries}], theme} -> 204
- * GET  /api/children/{id}/progress -> {levels: {twins: 2, ...}, album: [{world, theme}, ...] (oldest first)}
+ * GET  /api/children/{id}/progress -> {levels: {twins: 2, ...}, album: [{world, theme}, ...] (oldest first), hidden: [...]}
  * PUT  /api/children/{id}/levels/{world}  {level} -> 204
+ * PUT  /api/children/{id}/hidden  {worlds: [...]} -> 204 (the worlds hidden from the child's home screen)
  * GET  /api/children/{id}/summary?days=7 -> {practices: {listen, twins, blend, read, story, write, spell, order, match}, skills: [...], stillHard: [...]}
  * GET  /api/children/{id}/plan?world=twins -> {world, skills: [{skill, mastery, practiced, weight}]}
  * All only for the signed-in parent's own child (404 otherwise).
@@ -37,6 +38,9 @@ public class PracticeController {
     }
 
     public record NewLevel(Integer level) {
+    }
+
+    public record Hidden(List<String> worlds) {
     }
 
     private final PracticeService practices;
@@ -89,6 +93,15 @@ public class PracticeController {
         var child = children.get(current.of(authorization).getId(), id);
         limit(request);
         progress.setLevel(child.getId(), world, body.level());
+    }
+
+    @PutMapping("/api/children/{id}/hidden")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void hidden(@RequestHeader(value = "Authorization", required = false) String authorization,
+                       @PathVariable Long id, @RequestBody Hidden body, HttpServletRequest request) {
+        var child = children.get(current.of(authorization).getId(), id);
+        limit(request);
+        progress.setHidden(child.getId(), body.worlds());
     }
 
     @GetMapping("/api/children/{id}/plan")

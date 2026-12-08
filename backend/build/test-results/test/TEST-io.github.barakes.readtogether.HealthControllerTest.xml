@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="io.github.barakes.readtogether.HealthControllerTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-07T12:10:41.419Z" hostname="BARAK" time="0.019">
+<testsuite name="io.github.barakes.readtogether.HealthControllerTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-08T07:03:29.771Z" hostname="BARAK" time="0.017">
   <properties/>
-  <testcase name="answersOk()" classname="io.github.barakes.readtogether.HealthControllerTest" time="0.012"/>
-  <system-out><![CDATA[2026-12-07T14:10:41.421+02:00  INFO 15132 --- [readtogether] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [io.github.barakes.readtogether.HealthControllerTest]: HealthControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-2026-12-07T14:10:41.425+02:00  INFO 15132 --- [readtogether] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration io.github.barakes.readtogether.ReadTogetherApplication for test class io.github.barakes.readtogether.HealthControllerTest
-2026-12-07T14:10:41.427+02:00  INFO 15132 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-07T14:10:41.427+02:00  INFO 15132 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-07T14:10:41.428+02:00  INFO 15132 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+  <testcase name="answersOk()" classname="io.github.barakes.readtogether.HealthControllerTest" time="0.011"/>
+  <system-out><![CDATA[2026-12-08T09:03:29.773+02:00  INFO 33864 --- [readtogether] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [io.github.barakes.readtogether.HealthControllerTest]: HealthControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-08T09:03:29.776+02:00  INFO 33864 --- [readtogether] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration io.github.barakes.readtogether.ReadTogetherApplication for test class io.github.barakes.readtogether.HealthControllerTest
+2026-12-08T09:03:29.778+02:00  INFO 33864 --- [readtogether] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-08T09:03:29.779+02:00  INFO 33864 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-08T09:03:29.779+02:00  INFO 33864 --- [readtogether] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

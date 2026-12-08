@@ -93,7 +93,7 @@ flowchart LR
   levels, how it's chosen and how it's played. A new world is one entry.
 - **Offline first.** Everything works without an account and without internet; signing in adds the server.
   Practices and level changes done offline wait in an outbox and are sent, in order and never twice, when the server
-  answers. A signed-in child's levels and album come from the server, so they're the same on every device.
+  answers. A signed-in child's levels, hidden worlds and album come from the server, so they're the same on every device.
 - **Sounds** are made once at build time (`npm run audio`, ElevenLabs), preloaded into Web Audio so the first
   syllable isn't clipped, and fall back to the browser's Hebrew voice. Words the voice reads wrong with niqqud
   (a patah ganuv, a shva read as a vowel) are given to it in plain spelling, while the child sees them pointed.
@@ -113,10 +113,10 @@ For parents, in Hebrew: [the privacy page](https://korim-beyachad.onrender.com/p
 
 ## Tests
 
-- **Frontend (Vitest, 107 tests):** the session builders, mastery-weighted sharing, levels, the tracing checker
+- **Frontend (Vitest, 110 tests):** the session builders, mastery-weighted sharing, levels, the tracing checker
   (colouring in or a reversed shape doesn't pass), that every word is pointed and that its plain spelling lines up
   letter by letter, the outbox.
-- **Backend (JUnit 5 + Testcontainers, 33 tests):** the whole API against a real PostgreSQL, the mastery
+- **Backend (JUnit 5 + Testcontainers, 35 tests):** the whole API against a real PostgreSQL, the mastery
   calculation, the rate limiter.
 - **Browser (Playwright, 8 tests):** the built app in Chromium on a tablet-sized screen, used as a child and a parent
   would: pick a friend, play a world to its sticker (it stays in the album after a reload), move up a level, get help
@@ -154,8 +154,9 @@ Every request but signing up and in carries `Authorization: Bearer <token>`.
 | `POST /api/children/{id}/practices` `{world, answers: [{itemId, skill, tries}], theme}` | keeps a practice, and the friend it was played with (for the album) |
 | `GET /api/children/{id}/summary?days=7` | practices per world, each skill's counts, what's still hard |
 | `GET /api/children/{id}/plan?world=twins` | each skill's mastery and weight, for the next practice |
-| `GET /api/children/{id}/progress` | each world's level and the album (a sticker per practice, oldest first) |
+| `GET /api/children/{id}/progress` | each world's level, the hidden worlds, and the album (a sticker per practice, oldest first) |
 | `PUT /api/children/{id}/levels/{world}` `{level}` | the level after a practice, or set by the parent |
+| `PUT /api/children/{id}/hidden` `{worlds}` | the worlds the parent hid from the child's home screen |
 
 ## Stack
 

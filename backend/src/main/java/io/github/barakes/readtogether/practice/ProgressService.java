@@ -3,6 +3,8 @@ package io.github.barakes.readtogether.practice;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +17,8 @@ import org.springframework.stereotype.Service;
 import io.github.barakes.readtogether.Errors;
 
 /**
- * What follows a child from device to device: each world's level, and the album (a sticker for every practice).
+ * What follows a child from device to device: each world's level, the worlds the parent hid,
+ * and the album (a sticker for every practice).
  * Plain SQL: a level is set with one "insert, or update if it's there" (PostgreSQL's ON CONFLICT).
  */
 @Service
@@ -29,7 +32,8 @@ public class ProgressService {
     public record Sticker(String world, String theme) {
     }
 
-    public record Progress(Map<String, Integer> levels, List<Sticker> album) {
+    /** hidden: null when the parent never chose on a device that sends it (so a device's older choice still counts). */
+    public record Progress(Map<String, Integer> levels, List<Sticker> album, List<String> hidden) {
     }
 
     private final JdbcClient jdbc;
@@ -58,6 +62,18 @@ public class ProgressService {
                 .update();
     }
 
+    /** The worlds hidden from the child's home screen; at least one world stays shown. */
+    public void setHidden(Long childId, List<String> worlds) {
+        if (worlds == null || worlds.size() >= PracticeService.WORLDS.size()
+                || !PracticeService.WORLDS.containsAll(worlds) || new HashSet<>(worlds).size() != worlds.size()) {
+            throw new Errors.BadRequest("Hidden worlds are some of the worlds, each once, and not all of them");
+        }
+        jdbc.sql("UPDATE children SET hidden_worlds = :hidden WHERE id = :child")
+                .param("hidden", String.join(",", worlds))
+                .param("child", childId)
+                .update();
+    }
+
     public Progress of(Long childId) {
         Map<String, Integer> levels = new LinkedHashMap<>();
         jdbc.sql("SELECT world, level FROM child_levels WHERE child_id = :child ORDER BY world")
@@ -74,6 +90,13 @@ public class ProgressService {
                 .param("max", ALBUM_MAX)
                 .query((rs, row) -> new Sticker(rs.getString("world"), rs.getString("theme")))
                 .list();
-        return new Progress(levels, album);
+        String hidden = jdbc.sql("SELECT hidden_worlds FROM children WHERE id = :child")
+                .param("child", childId)
+                .query((rs, row) -> rs.getString("hidden_worlds"))
+                .optional()
+                .orElse(null);
+        List<String> hiddenList = hidden == null ? null
+                : hidden.isEmpty() ? List.of() : Arrays.asList(hidden.split(","));
+        return new Progress(levels, album, hiddenList);
     }
 }

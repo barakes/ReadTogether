@@ -4,10 +4,10 @@ import { skill } from '../content/skills'
 import { type SkillStats, loadSessions, practicesBy, sessionsOf, skillStats, stillHard } from '../engine/progress'
 import { TEXT_SIZES, type TextSize } from '../engine/settings'
 import { levelOf } from '../engine/levels'
-import { changeLevel } from '../engine/sync'
+import { changeHidden, changeLevel } from '../engine/sync'
 import { GROUPS, WORLD_IDS } from '../worlds/ids'
 import { WORLDS } from '../worlds/registry'
-import { hiddenWorlds, saveHidden, toggled } from '../worlds/shown'
+import { hiddenWorlds, toggled } from '../worlds/shown'
 import { type Child, type Summary, savedToken, summary } from '../engine/api'
 import type { ThemeId, WorldId } from '../themes/themes'
 
@@ -129,7 +129,7 @@ export function ParentArea({ theme, child, onPickChild, onChildren, textSize, on
                   className={hidden.includes(w.id) ? 'choice' : 'choice on'}
                   onClick={() => {
                     const next = toggled(hidden, w.id, [...WORLD_IDS])
-                    saveHidden(childId, next)
+                    changeHidden(childId, next)
                     setHidden(next)
                   }}
                 >

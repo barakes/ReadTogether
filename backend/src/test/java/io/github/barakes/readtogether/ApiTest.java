@@ -344,6 +344,41 @@ class ApiTest {
     }
 
     @Test
+    void theWorldsTheParentHidFollowTheChild() throws Exception {
+        String token = signUp("dana@example.com");
+        String child = addChild(token, "נועה");
+        String progress = "/api/children/" + child + "/progress";
+        // Never chosen: nothing from the server, so a device's own choice still counts.
+        mvc.perform(as(token, get(progress))).andExpect(jsonPath("$.hidden").isEmpty());
+
+        mvc.perform(json(as(token, put("/api/children/" + child + "/hidden")), "{\"worlds\":[\"spell\",\"order\"]}"))
+                .andExpect(status().isNoContent());
+        mvc.perform(as(token, get(progress)))
+                .andExpect(jsonPath("$.hidden.length()").value(2))
+                .andExpect(jsonPath("$.hidden[0]").value("spell"))
+                .andExpect(jsonPath("$.hidden[1]").value("order"));
+
+        // All shown again: an empty list, not "never chosen".
+        mvc.perform(json(as(token, put("/api/children/" + child + "/hidden")), "{\"worlds\":[]}"))
+                .andExpect(status().isNoContent());
+        mvc.perform(as(token, get(progress))).andExpect(jsonPath("$.hidden.length()").value(0));
+    }
+
+    @Test
+    void hiddenWorldsThatAreRefused() throws Exception {
+        String dana = signUp("dana@example.com");
+        String yossi = signUp("yossi@example.com");
+        String child = addChild(dana, "נועה");
+        String path = "/api/children/" + child + "/hidden";
+        String all = "[\"listen\",\"twins\",\"blend\",\"read\",\"story\",\"write\",\"spell\",\"order\",\"match\"]";
+        for (String body : new String[] {"{\"worlds\":[\"sea\"]}", "{\"worlds\":" + all + "}",
+                "{\"worlds\":[\"spell\",\"spell\"]}", "{}"}) {
+            mvc.perform(json(as(dana, put(path)), body)).andExpect(status().isBadRequest());
+        }
+        mvc.perform(json(as(yossi, put(path)), "{\"worlds\":[\"spell\"]}")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void levelsAndFriendsThatAreRefused() throws Exception {
         String dana = signUp("dana@example.com");
         String yossi = signUp("yossi@example.com");

@@ -95,16 +95,21 @@ export interface AlbumSticker {
   theme: Child['theme'] | null
 }
 
-/** What follows a child from device to device: each world's level, and the album (oldest first). */
+/** What follows a child from device to device: each world's level, the album (oldest first), the hidden worlds. */
 export interface Progress {
   levels: Partial<Record<PracticeWorld, number>>
   album: AlbumSticker[]
+  /** Null: never chosen on a device that sends it. */
+  hidden: PracticeWorld[] | null
 }
 
 export const progress = (token: string, childId: number) => call<Progress>('GET', `/api/children/${childId}/progress`, token)
 
 export const putLevel = (token: string, childId: number, world: PracticeWorld, level: number) =>
   call<void>('PUT', `/api/children/${childId}/levels/${world}`, token, { level })
+
+export const putHidden = (token: string, childId: number, worlds: PracticeWorld[]) =>
+  call<void>('PUT', `/api/children/${childId}/hidden`, token, { worlds })
 
 /** How long a child waits for the plan before the practice starts without it. */
 export const PLAN_WAIT_MS = 1500
@@ -149,9 +154,17 @@ export interface UnsentLevel {
   level: number
 }
 
-export type Unsent = UnsentPractice | UnsentLevel
+export interface UnsentHidden {
+  kind: 'hidden'
+  childId: number
+  worlds: PracticeWorld[]
+}
+
+export type Unsent = UnsentPractice | UnsentLevel | UnsentHidden
 
 export const isLevel = (u: Unsent): u is UnsentLevel => u.kind === 'level'
+export const isHidden = (u: Unsent): u is UnsentHidden => u.kind === 'hidden'
+export const isPractice = (u: Unsent): u is UnsentPractice => !isLevel(u) && !isHidden(u)
 
 /** What's waiting to be sent, for one child. */
 export const unsentFor = (childId: number) => loadOutbox().filter((u) => u.childId === childId)
@@ -192,6 +205,7 @@ async function flush(token: string): Promise<void> {
   for (let next = loadOutbox()[0]; next; next = loadOutbox()[0]) {
     try {
       if (isLevel(next)) await putLevel(token, next.childId, next.world, next.level)
+      else if (isHidden(next)) await putHidden(token, next.childId, next.worlds)
       else {
         await savePractice(token, next.childId, next.world, next.answers, next.theme)
         // Now it's on the server: its sticker moves from "waiting" to the album kept from the server.
